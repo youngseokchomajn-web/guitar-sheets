@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>이소라 - 널 (You) 기타 타브 &amp; 코드 악보</title>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --surface: #ffffff;
+    --surface-soft: #f2ede5;
+    --border: #e4ddd1;
+    --text: #1c1917;
+    --text-muted: #70695f;
+    --accent: #c95716;
+    --accent-soft: #fdf0e6;
+    --accent-2: #1f6f5c;
+    --accent-2-soft: #e6f5f0;
+    --highlight-bg: #fff7ec;
+    --highlight-border: #e07b39;
+    --tab-line: #d3cabd;
+    --chord-text: #b84a0c;
+    --shadow-sm: 0 1px 4px rgba(28, 25, 23, 0.05);
+    --shadow: 0 4px 18px rgba(28, 25, 23, 0.08);
+    --radius: 14px;
+    --scale: 1;
+  }
+
+  [data-theme="dark"] {
+    --bg: #131210;
+    --surface: #1d1b18;
+    --surface-soft: #26231f;
+    --border: #36322b;
+    --text: #f3eee7;
+    --text-muted: #a69e92;
+    --accent: #f2873d;
+    --accent-soft: #352316;
+    --accent-2: #4ec2a6;
+    --accent-2-soft: #172e29;
+    --highlight-bg: #2f2115;
+    --highlight-border: #f2873d;
+    --tab-line: #49443c;
+    --chord-text: #ffa25e;
+    --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+    --shadow: 0 6px 22px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ================= SLIM TOP BAR ================= */
+  .topbar-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+  }
+
+  .play-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    padding: 7px 14px;
+  }
+
+  .btn-primary:hover { opacity: 0.92; color: #fff; }
+
+  .btn-icon {
+    padding: 6px 9px;
+  }
+
+  .btn.active-toggle {
+    background: var(--accent-2-soft);
+    border-color: var(--accent-2);
+    color: var(--accent-2);
+  }
+
+  .bpm-stepper {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+  }
+
+  .bpm-stepper button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .bpm-stepper button:hover {
+    background: var(--surface-soft);
+    color: var(--accent);
+  }
+
+  .bpm-readout {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .segmented button {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .segmented button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .segmented.green button.active {
+    background: var(--accent-2);
+  }
+
+  select.key-select {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 9px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Settings Drawer (collapsible) */
+  .settings-drawer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 8px 16px 12px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  .slider-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .slider-group input[type="range"] {
+    width: 96px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .slider-val {
+    min-width: 24px;
+    text-align: right;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= LIVE PERFORMANCE HUD ================= */
+  .live-hud-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 16px 10px;
+  }
+
+  .live-hud {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .live-hud.playing {
+    border-color: var(--highlight-border);
+    background: var(--highlight-bg);
+  }
+
+  .hud-chord-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 128px;
+  }
+
+  .hud-now-chord {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--chord-text);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .hud-mini-svg {
+    display: flex;
+    align-items: center;
+    opacity: 0.92;
+  }
+
+  .hud-center {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .hud-lyric {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-sub {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .beat-dots {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .beat-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: transform 0.08s ease, background 0.08s ease;
+  }
+
+  .beat-dot.on { background: var(--accent); transform: scale(1.25); }
+  .beat-dot.pickup { background: var(--accent-2); transform: scale(1.3); }
+
+  .hud-next {
+    text-align: right;
+    padding-left: 12px;
+    border-left: 1px solid var(--border);
+    min-width: 84px;
+  }
+
+  .hud-next-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .hud-next-chord {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent-2);
+    line-height: 1.15;
+  }
+
+  .hud-shortcut {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: none;
+  }
+
+  @media (min-width: 960px) {
+    .hud-shortcut { display: block; }
+  }
+
+  @media (max-width: 680px) {
+    .live-hud {
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+    }
+    .hud-mini-svg { display: none; }
+  }
+
+  /* ================= MAIN SHELL ================= */
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 16px 88px;
+  }
+
+  /* Compact Song Title Strip */
+  .song-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 0 2px;
+  }
+
+  .song-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 10px;
+  }
+
+  h1.song-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .song-sub {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .badge.accent { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+  .badge.green { background: var(--accent-2-soft); border-color: transparent; color: var(--accent-2); }
+
+  /* Collapsible Tips Box */
+  .tips-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    font-size: 12.5px;
+  }
+
+  .tip-item h4 { margin: 0 0 3px; font-size: 12.5px; font-weight: 800; }
+  .tip-item p { margin: 0; color: var(--text-muted); }
+
+  /* Section Jump Bar */
+  .section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .section-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .section-pill:hover, .section-pill.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* ================= SECTION BLOCKS ================= */
+  .section-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: 148px;
+  }
+
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-badge {
+    background: var(--text);
+    color: var(--surface);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .section-title { font-size: 14.5px; font-weight: 800; }
+  .section-time { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+
+  .section-actions {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.looping { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .pickup-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-2-soft);
+    color: var(--accent-2);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* ================= MEASURE CARDS (READABLE) ================= */
+  .measures-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    font-size: calc(14px * var(--scale));
+  }
+
+  .measures-grid.single-col {
+    grid-template-columns: 1fr;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 820px) {
+    .measures-grid { grid-template-columns: 1fr; }
+  }
+
+  .measure-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px 10px;
+    background: var(--surface);
+    transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .measure-card:hover { border-color: var(--accent); }
+
+  .measure-card.active {
+    background: var(--highlight-bg);
+    border-color: var(--highlight-border);
+    box-shadow: 0 0 0 3px rgba(224, 123, 57, 0.16);
+  }
+
+  /* Top row: measure number + big chord pills aligned to 8 slots */
+  .measure-head {
+    display: grid;
+    grid-template-columns: 36px repeat(8, 1fr);
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .measure-num {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .measure-card.active .measure-num { color: var(--accent); }
+
+  .chord-slot {
+    font-size: calc(16px * var(--scale));
+    font-weight: 900;
+    color: var(--chord-text);
+    white-space: nowrap;
+    line-height: 1.1;
+    padding-left: 2px;
+  }
+
+  .chord-slot.passing { color: var(--accent-2); }
+
+  /* Prominent Lyrics right ABOVE the TAB so singer-guitarist reads Chord + Lyric together! */
+  .lyric-row {
+    display: grid;
+    grid-template-columns: 36px repeat(8, 1fr);
+    align-items: center;
+    margin-bottom: 6px;
+    min-height: calc(22px * var(--scale));
+  }
+
+  .lyric-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  .lyric-cell {
+    font-size: calc(15px * var(--scale));
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: visible;
+    padding-left: 2px;
+  }
+
+  .lyric-cell.beat-now { color: var(--accent); }
+
+  /* 6-String TAB Staff */
+  .tab-staff {
+    position: relative;
+    padding: 3px 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: color-mix(in srgb, var(--surface-soft) 45%, transparent);
+    border-radius: 8px;
+    padding-right: 4px;
+  }
+
+  .tab-string {
+    display: grid;
+    grid-template-columns: 36px repeat(8, 1fr);
+    align-items: center;
+    height: calc(17px * var(--scale));
+    position: relative;
+  }
+
+  .tab-string::after {
+    content: "";
+    position: absolute;
+    left: 32px;
+    right: 6px;
+    top: 50%;
+    height: 1px;
+    background: var(--tab-line);
+    z-index: 0;
+  }
+
+  .string-name {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-align: center;
+    z-index: 1;
+  }
+
+  .tab-cell {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+  }
+
+  .fret-num {
+    background: var(--surface);
+    padding: 0 4px;
+    font-size: calc(12.5px * var(--scale));
+    font-weight: 800;
+    color: var(--text);
+    border-radius: 4px;
+    line-height: 1.15;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--border) 60%, transparent);
+  }
+
+  .measure-card.active .fret-num { background: var(--highlight-bg); }
+
+  .tab-cell.beat-now .fret-num {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: none;
+    transform: scale(1.12);
+  }
+
+  .tab-cell.voice-lead .fret-num {
+    background: var(--accent-2-soft);
+    color: var(--accent-2);
+    box-shadow: 0 0 0 1.5px var(--accent-2);
+  }
+
+  .tab-cell.voice-lead.beat-now .fret-num {
+    background: var(--accent-2);
+    color: #fff;
+  }
+
+  /* Beat Numbers + Right-hand Row */
+  .beat-rh-row {
+    display: grid;
+    grid-template-columns: 36px repeat(8, 1fr);
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .beat-num-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .rh-cell {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .rh-cell.quarter { color: var(--text); }
+  .rh-cell.beat-now { color: var(--accent); font-weight: 900; }
+
+  .measure-tip {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+
+  /* ================= COMPACT CHORD + LYRIC SHEET ================= */
+  .chord-sheet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .chord-sheet-grid.single-col {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 740px) {
+    .chord-sheet-grid { grid-template-columns: 1fr; }
+  }
+
+  .cs-card {
+    padding: 12px 14px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: all 0.14s ease;
+  }
+
+  .cs-card:hover { border-color: var(--accent); }
+  .cs-card.active {
+    background: var(--highlight-bg);
+    border-color: var(--highlight-border);
+    box-shadow: 0 0 0 3px rgba(224, 123, 57, 0.15);
+  }
+
+  .cs-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cs-chords {
+    font-size: calc(18px * var(--scale));
+    font-weight: 900;
+    color: var(--chord-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cs-beat-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-soft);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .cs-lyrics {
+    font-size: calc(17px * var(--scale));
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  /* ================= CHORD DIAGRAMS ================= */
+  .chord-diagrams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+    gap: 12px;
+  }
+
+  .chord-diagram-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.14s ease, transform 0.12s ease;
+  }
+
+  .chord-diagram-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .chord-diagram-name { font-size: 17px; font-weight: 900; color: var(--chord-text); }
+  .chord-diagram-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; min-height: 16px; }
+
+  /* Focus Mode hides chrome clutter */
+  body.focus-mode .song-strip,
+  body.focus-mode .tips-panel,
+  body.focus-mode .section-nav,
+  body.focus-mode .measure-tip,
+  body.focus-mode .pickup-bar {
+    display: none !important;
+  }
+
+  .hidden { display: none !important; }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .topbar-wrap, .section-nav, .section-actions, .tips-panel { display: none !important; }
+    .app-shell { padding: 0; max-width: 100%; }
+    .section-block { box-shadow: none; break-inside: avoid; border: 1px solid #ccc; }
+    .measures-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- SLIM STICKY TOP BAR + LIVE PERFORMANCE HUD -->
+<div class="topbar-wrap">
+  <div class="topbar">
+    <div class="play-group">
+      <button class="btn btn-primary" id="playBtn" title="단축키: Space">▶ 재생</button>
+      <button class="btn btn-icon" id="stopBtn" title="단축키: Esc">⏹</button>
+    </div>
+
+    <div class="bpm-stepper" title="단축키: [ / ]">
+      <button id="bpmDownBtn" aria-label="BPM 낮추기">−</button>
+      <span class="bpm-readout">BPM <span id="bpmVal">66</span></span>
+      <button id="bpmUpBtn" aria-label="BPM 높이기">+</button>
+    </div>
+
+    <select class="key-select" id="keySelect" aria-label="키 및 카포 선택">
+      <option value="G_OPEN">남자키 G (노카포 · -4키)</option>
+      <option value="B_CAPO4">원키 B (Capo 4 · G폼)</option>
+      <option value="B_CAPO2">원키 B (Capo 2 · A폼)</option>
+      <option value="B_ORIG">원키 B (노카포 · 원곡)</option>
+      <option value="F_OPEN">남자키 F (노카포 · -6키)</option>
+    </select>
+
+    <div class="segmented" id="viewModeGroup" role="tablist">
+      <button class="active" data-view="tab">타브+가사</button>
+      <button data-view="chord">코드+가사</button>
+      <button data-view="diagrams">코드표</button>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn" id="colToggleBtn" title="1열/2열 전환">2열</button>
+      <button class="btn" id="focusBtn" title="연주 집중모드">🎯 집중</button>
+      <button class="btn" id="settingsBtn" title="세부 설정 열기">⚙ 설정</button>
+    </div>
+  </div>
+
+  <!-- Collapsible Settings Drawer -->
+  <div class="settings-drawer hidden" id="settingsDrawer">
+    <div class="segmented green" id="styleModeGroup">
+      <button class="active" data-style="slow">4비트 아르페지오</button>
+      <button data-style="arpeggio">8비트 아르페지오</button>
+      <button data-style="strum">스트로크</button>
+    </div>
+
+    <label class="slider-group">
+      BPM
+      <input type="range" id="bpmSlider" min="40" max="92" value="66" />
+    </label>
+
+    <label class="slider-group">
+      볼륨
+      <input type="range" id="volSlider" min="0" max="100" value="75" />
+      <span class="slider-val" id="volVal">75</span>
+    </label>
+
+    <button class="btn active-toggle" id="metroBtn">메트로놈 ON</button>
+    <button class="btn active-toggle" id="countInBtn">카운트인 ON</button>
+    <button class="btn active-toggle" id="scrollBtn">자동스크롤 ON</button>
+    <button class="btn" id="zoomOutBtn">A−</button>
+    <button class="btn" id="zoomInBtn">A+</button>
+    <button class="btn" id="themeBtn">야간모드</button>
+    <button class="btn" id="printBtn">인쇄/PDF</button>
+  </div>
+
+  <!-- Live Performance HUD (Current Chord + Mini Diagram + Lyric + Next Chord) -->
+  <div class="live-hud-wrap">
+    <div class="live-hud" id="liveHud">
+      <div class="hud-chord-block">
+        <div class="hud-now-chord" id="hudNowChord">G</div>
+        <div class="hud-mini-svg" id="hudMiniSvg"></div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-lyric" id="hudLyric">1마디 · 널~ (Space로 재생 · 마디 클릭 시 바로 시작)</div>
+        <div class="hud-sub">
+          <span id="statusLabel">대기 중</span>
+          <div class="beat-dots">
+            <span class="beat-dot" data-b="0"></span>
+            <span class="beat-dot" data-b="1"></span>
+            <span class="beat-dot" data-b="2"></span>
+            <span class="beat-dot" data-b="3"></span>
+          </div>
+          <span class="hud-shortcut">Space 재생 · ←/→ 마디이동 · [/] BPM</span>
+        </div>
+      </div>
+
+      <div class="hud-next">
+        <div class="hud-next-label">다음 코드</div>
+        <div class="hud-next-chord" id="hudNextChord">Bm7</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN SHEET CONTENT -->
+<div class="app-shell">
+  <!-- Compact Title Strip -->
+  <div class="song-strip">
+    <div class="song-title-group">
+      <h1 class="song-title">이소라 — 널 (You)</h1>
+      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보</span>
+    </div>
+    <div class="meta-badges" id="metaBadges"></div>
+  </div>
+
+  <!-- Collapsible Practice Tips -->
+  <div class="tips-panel hidden" id="tipsPanel">
+    <div class="tip-item">
+      <h4>1. 못갖춘마디 진입</h4>
+      <p>카운트인 4박째 <b>"나~"</b>를 무반주로 먼저 부르고, 1마디 1박 <b>"널~"</b>에서 근음을 튕기세요.</p>
+    </div>
+    <div class="tip-item">
+      <h4>2. 한 마디 4박 여유 호흡</h4>
+      <p>1마디 <b>G(4박)</b>, 2마디 <b>Bm7(4박)</b>을 천천히 끌고, 3마디 <b>C → Cm6 → Bm7</b>의 반음 하행을 살려주세요.</p>
+    </div>
+    <div class="tip-item">
+      <h4>3. 연주 중 단축키</h4>
+      <p><code>Space</code> 재생/일시정지 · <code>Esc</code> 정지 · <code>← / →</code> 마디 이동 · <code>[ / ]</code> BPM ±2</p>
+    </div>
+  </div>
+
+  <!-- Section Quick Nav -->
+  <div class="section-nav" id="sectionNav"></div>
+
+  <!-- Sheet Container -->
+  <main id="sheetContainer"></main>
+</div>
+
+<script>
+(() => {
+  // =========================================================
+  // 1. KEY / CAPO PRESETS & CHORD VOICING LIBRARY
+  // =========================================================
+  const KEY_PRESETS = {
+    G_OPEN: {
+      label: "남자키 G (노카포 · -4키)",
+      keyName: "G Major",
+      capo: 0,
+      pitchShift: 0,
+      form: "G",
+      badge: "남자키 G · 노카포"
+    },
+    B_CAPO4: {
+      label: "원키 B (Capo 4 · G폼)",
+      keyName: "B Major",
+      capo: 4,
+      pitchShift: 4,
+      form: "G",
+      badge: "원키 B · Capo 4 (G폼)"
+    },
+    B_CAPO2: {
+      label: "원키 B (Capo 2 · A폼)",
+      keyName: "B Major",
+      capo: 2,
+      pitchShift: 2,
+      form: "A",
+      badge: "원키 B · Capo 2 (A폼)"
+    },
+    B_ORIG: {
+      label: "원키 B (노카포 · 원곡)",
+      keyName: "B Major",
+      capo: 0,
+      pitchShift: 0,
+      form: "B",
+      badge: "원키 B · 노카포"
+    },
+    F_OPEN: {
+      label: "남자키 F (노카포 · -6키)",
+      keyName: "F Major",
+      capo: 0,
+      pitchShift: 0,
+      form: "F",
+      badge: "남자키 F · 노카포"
+    }
+  };
+
+  const CHORD_FORMS = {
+    G: {
+      I:       { name: "G",       frets: [3, 2, 0, 0, 0, 3], bass: 0, note: "오픈 G" },
+      Imaj7:   { name: "Gmaj7",   frets: [3, 2, 0, 0, 0, 2], bass: 0, note: "여운 있는 엔딩" },
+      I7:      { name: "G7",      frets: [3, 2, 0, 0, 0, 1], bass: 0, note: "C로 이끄는 세컨더리" },
+      iii:     { name: "Bm",      frets: [-1, 2, 4, 4, 3, 2], bass: 1, note: "기본 x24432" },
+      iii7:    { name: "Bm7",     frets: [-1, 2, 0, 2, 0, 2], bass: 1, note: "4번줄 개방현 D(0)" },
+      IV:      { name: "C",       frets: [-1, 3, 2, 0, 1, 0], bass: 1, note: "4번줄 2프렛(E)" },
+      iv6:     { name: "Cm6",     frets: [-1, 3, 1, 2, 1, -1], bass: 1, note: "4번줄 1프렛(Eb) 반음 하행", voiceLeadStr: 2 },
+      V_ii:    { name: "E",       frets: [0, 2, 2, 1, 0, 0], bass: 0, note: "Am으로 해결" },
+      V7_ii:   { name: "E7",      frets: [0, 2, 0, 1, 0, 0], bass: 0, note: "오픈 E7" },
+      ii:      { name: "Am",      frets: [-1, 0, 2, 2, 1, 0], bass: 1, note: "오픈 Am" },
+      ii7:     { name: "Am7",     frets: [-1, 0, 2, 0, 1, 0], bass: 1, note: "부드러운 Am7" },
+      vi7:     { name: "Em7",     frets: [0, 2, 2, 0, 3, 0], bass: 0, note: "오픈 Em7" },
+      V:       { name: "D",       frets: [-1, -1, 0, 2, 3, 2], bass: 2, note: "오픈 D" },
+      V_IV:    { name: "D/C",     frets: [-1, 3, 0, 2, 3, 2], bass: 1, note: "베이스 C 유지" },
+      V7sus4:  { name: "D7sus4",  frets: [-1, -1, 0, 2, 1, 3], bass: 2, note: "서스펜션" },
+      V7:      { name: "D7",      frets: [-1, -1, 0, 2, 1, 2], bass: 2, note: "G로 해결" },
+      II7:     { name: "A7",      frets: [-1, 0, 2, 0, 2, 0], bass: 1, note: "V7/V 연결" }
+    },
+    A: {
+      I:       { name: "A",       frets: [-1, 0, 2, 2, 2, 0], bass: 1, note: "Capo 2 = 원키 B" },
+      Imaj7:   { name: "Amaj7",   frets: [-1, 0, 2, 1, 2, 0], bass: 1, note: "엔딩" },
+      I7:      { name: "A7",      frets: [-1, 0, 2, 0, 2, 0], bass: 1, note: "D로 연결" },
+      iii:     { name: "C#m",     frets: [-1, 4, 6, 6, 5, 4], bass: 1, note: "C#m" },
+      iii7:    { name: "C#m7",    frets: [-1, 4, 2, 4, 2, 0], bass: 1, note: "C#m7" },
+      IV:      { name: "D",       frets: [-1, -1, 0, 2, 3, 2], bass: 2, note: "오픈 D" },
+      iv6:     { name: "Dm6",     frets: [-1, -1, 0, 2, 0, 1], bass: 2, note: "1번줄 반음 하행", voiceLeadStr: 5 },
+      V_ii:    { name: "F#",      frets: [2, 4, 4, 3, 2, 2], bass: 0, note: "Bm으로 해결" },
+      V7_ii:   { name: "F#7",     frets: [2, 4, 2, 3, 2, 2], bass: 0, note: "V7/ii" },
+      ii:      { name: "Bm",      frets: [-1, 2, 4, 4, 3, 2], bass: 1, note: "Bm" },
+      ii7:     { name: "Bm7",     frets: [-1, 2, 0, 2, 0, 2], bass: 1, note: "오픈 Bm7" },
+      vi7:     { name: "F#m7",    frets: [2, 4, 2, 2, 2, 2], bass: 0, note: "F#m7" },
+      V:       { name: "E",       frets: [0, 2, 2, 1, 0, 0], bass: 0, note: "오픈 E" },
+      V_IV:    { name: "E/D",     frets: [-1, -1, 0, 1, 0, 0], bass: 2, note: "베이스 D" },
+      V7sus4:  { name: "E7sus4",  frets: [0, 2, 0, 2, 0, 0], bass: 0, note: "서스펜션" },
+      V7:      { name: "E7",      frets: [0, 2, 0, 1, 0, 0], bass: 0, note: "A로 해결" },
+      II7:     { name: "B7",      frets: [-1, 2, 1, 2, 0, 2], bass: 1, note: "V7/V 연결" }
+    },
+    B: {
+      I:       { name: "B",       frets: [-1, 2, 4, 4, 4, 2], bass: 1, note: "원키 B" },
+      Imaj7:   { name: "Bmaj7",   frets: [-1, 2, 4, 3, 4, 2], bass: 1, note: "원키 엔딩" },
+      I7:      { name: "B7",      frets: [-1, 2, 1, 2, 0, 2], bass: 1, note: "E로 연결" },
+      iii:     { name: "D#m",     frets: [-1, -1, 1, 3, 4, 2], bass: 2, note: "원곡 iii" },
+      iii7:    { name: "D#m7",    frets: [-1, -1, 1, 3, 2, 2], bass: 2, note: "원곡 iii7" },
+      IV:      { name: "E",       frets: [0, 2, 2, 1, 0, 0], bass: 0, note: "오픈 E" },
+      iv6:     { name: "Em6",     frets: [0, 2, 2, 0, 2, 0], bass: 0, note: "원곡 핵심 Em6", voiceLeadStr: 3 },
+      V_ii:    { name: "G#",      frets: [4, 6, 6, 5, 4, 4], bass: 0, note: "C#m으로 해결" },
+      V7_ii:   { name: "G#7",     frets: [4, 6, 4, 5, 4, 4], bass: 0, note: "V7/ii" },
+      ii:      { name: "C#m",     frets: [-1, 4, 6, 6, 5, 4], bass: 1, note: "C#m" },
+      ii7:     { name: "C#m7",    frets: [-1, 4, 2, 4, 2, 4], bass: 1, note: "C#m7" },
+      vi7:     { name: "G#m7",    frets: [4, 6, 4, 4, 4, 4], bass: 0, note: "G#m7" },
+      V:       { name: "F#",      frets: [2, 4, 4, 3, 2, 2], bass: 0, note: "F#" },
+      V_IV:    { name: "F#/E",    frets: [0, 4, 4, 3, 2, 2], bass: 0, note: "베이스 E" },
+      V7sus4:  { name: "F#7sus4", frets: [2, 4, 2, 4, 2, 2], bass: 0, note: "F#7sus4" },
+      V7:      { name: "F#7",     frets: [2, 4, 2, 3, 2, 2], bass: 0, note: "B로 해결" },
+      II7:     { name: "C#7",     frets: [-1, 4, 6, 4, 6, 4], bass: 1, note: "V7/V 연결" }
+    },
+    F: {
+      I:       { name: "F",       frets: [1, 3, 3, 2, 1, 1], bass: 0, note: "남자키 -6키" },
+      Imaj7:   { name: "Fmaj7",   frets: [-1, -1, 3, 2, 1, 0], bass: 2, note: "여운 엔딩" },
+      I7:      { name: "F7",      frets: [1, 3, 1, 2, 1, 1], bass: 0, note: "Bb 연결" },
+      iii:     { name: "Am",      frets: [-1, 0, 2, 2, 1, 0], bass: 1, note: "오픈 Am" },
+      iii7:    { name: "Am7",     frets: [-1, 0, 2, 0, 1, 0], bass: 1, note: "오픈 Am7" },
+      IV:      { name: "Bb",      frets: [-1, 1, 3, 3, 3, 1], bass: 1, note: "Bb" },
+      iv6:     { name: "Bbm6",    frets: [-1, 1, 3, 0, 2, 1], bass: 1, note: "2번줄 반음 하행", voiceLeadStr: 4 },
+      V_ii:    { name: "D",       frets: [-1, -1, 0, 2, 3, 2], bass: 2, note: "Gm 해결" },
+      V7_ii:   { name: "D7",      frets: [-1, -1, 0, 2, 1, 2], bass: 2, note: "오픈 D7" },
+      ii:      { name: "Gm",      frets: [3, 5, 5, 3, 3, 3], bass: 0, note: "Gm" },
+      ii7:     { name: "Gm7",     frets: [3, 5, 3, 3, 3, 3], bass: 0, note: "Gm7" },
+      vi7:     { name: "Dm7",     frets: [-1, -1, 0, 2, 1, 1], bass: 2, note: "오픈 Dm7" },
+      V:       { name: "C",       frets: [-1, 3, 2, 0, 1, 0], bass: 1, note: "오픈 C" },
+      V_IV:    { name: "C/Bb",    frets: [-1, 1, 2, 0, 1, 0], bass: 1, note: "베이스 Bb" },
+      V7sus4:  { name: "C7sus4",  frets: [-1, 3, 3, 3, 1, 1], bass: 1, note: "C7sus4" },
+      V7:      { name: "C7",      frets: [-1, 3, 2, 3, 1, 0], bass: 1, note: "F로 해결" },
+      II7:     { name: "G7",      frets: [3, 2, 0, 0, 0, 1], bass: 0, note: "V7/V 연결" }
+    }
+  };
+
+  const VL_TEXT = {
+    G: "4번줄 2→1→0프렛 (E→Eb→D)",
+    A: "1번줄 2→1→0프렛 (F#→F→E)",
+    B: "3번줄 1→0프렛 (G#→G)",
+    F: "2번줄 3→2→1프렛 (D→Db→C)"
+  };
+
+  const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
+  const STRING_NAMES = ["e", "B", "G", "D", "A", "E"];
+
+  // =========================================================
+  // 2. EAR-VERIFIED 33-MEASURE SONG STRUCTURE
+  // =========================================================
+  const SONG_SECTIONS = [
+    {
+      id: "verse1",
+      badge: "VERSE 1",
+      title: "1절",
+      time: "0:00 ~ 0:32",
+      pickup: "카운트인 4박째 무반주 보컬 '나~' → 1마디 1박 '널~'과 동시에 코드 시작",
+      measures: [
+        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~" }, tip: "4박 온전히 여유 있게 끌기" },
+        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "가끔씩~" } },
+        { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "지켜보다", 4: "돌아" }, tip: "반음 하행: {VL}" },
+        { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "가~" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "내 앞에", 4: "서 있는" } },
+        { chords: [{ slot: 0, deg: "vi7" }], lyrics: { 0: "너를~" } },
+        { chords: [{ slot: 0, deg: "ii7" }], lyrics: { 0: "담아두기에" } },
+        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 4, deg: "V7" }], lyrics: { 0: "벅차서~", 6: "나" }, tip: "4박째 2절 픽업 '나'" }
+      ]
+    },
+    {
+      id: "verse2",
+      badge: "VERSE 2",
+      title: "2절",
+      time: "0:32 ~ 1:04",
+      measures: [
+        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~" } },
+        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "가끔씩~" } },
+        { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "맘 한가득", 4: "생각" }, tip: "반음 하행: {VL}" },
+        { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "해~" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "어느새", 4: "네가 날" } },
+        { chords: [{ slot: 0, deg: "vi7" }], lyrics: { 0: "밀쳐버려도~" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "V7" }], lyrics: { 0: "조금 덜", 4: "속상하" } },
+        { chords: [{ slot: 0, deg: "I" }, { slot: 4, deg: "I7" }], lyrics: { 0: "게~" } }
+      ]
+    },
+    {
+      id: "prechorus",
+      badge: "BRIDGE",
+      title: "브릿지",
+      time: "1:04 ~ 1:38",
+      measures: [
+        { chords: [{ slot: 0, deg: "IV" }], lyrics: { 0: "너의 눈", 4: "바라" } },
+        { chords: [{ slot: 0, deg: "V_IV" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "볼 때면~" } },
+        { chords: [{ slot: 0, deg: "vi7" }, { slot: 4, deg: "II7" }], lyrics: { 0: "잠시라도", 4: "기댈" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "V7" }], lyrics: { 0: "수 있어서~" } },
+        { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "날 보는", 4: "별것" }, tip: "반음 하행: {VL}" },
+        { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "아닌 눈빛이~" } },
+        { chords: [{ slot: 0, deg: "ii7" }], lyrics: { 0: "힘이 되는", 4: "건" } },
+        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 4, deg: "V7" }], lyrics: { 0: "알까~" }, tip: "후렴 직전 크레셴도" }
+      ]
+    },
+    {
+      id: "chorus",
+      badge: "CHORUS & END",
+      title: "후렴 & 엔딩",
+      time: "1:38 ~ 2:12",
+      measures: [
+        { chords: [{ slot: 0, deg: "IV" }], lyrics: { 0: "너의 맘", 4: "들여" } },
+        { chords: [{ slot: 0, deg: "V_IV" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "다볼 때면~" } },
+        { chords: [{ slot: 0, deg: "vi7" }], lyrics: { 0: "서로 다른", 4: "건 알아" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "V7" }], lyrics: { 0: "도~ 지금", 4: "곁에" } },
+        { chords: [{ slot: 0, deg: "I" }, { slot: 4, deg: "I7" }], lyrics: { 0: "있음에", 4: "난" } },
+        { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "감사", 4: "해~" }, tip: "클라이맥스 고음 '사해~'" },
+        { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "너는 모른", 4: "채" } },
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "V7" }], lyrics: { 0: "내 안에", 4: "사는 너" } },
+        { chords: [{ slot: 0, deg: "Imaj7" }], lyrics: { 0: "에게~" }, tip: "천천히 롤링하며 마무리" }
+      ]
+    }
+  ];
+
+  const ALL_MEASURES = [];
+  SONG_SECTIONS.forEach(sec => {
+    sec.startIdx = ALL_MEASURES.length;
+    sec.measures.forEach((m, localIdx) => {
+      ALL_MEASURES.push({
+        ...m,
+        globalIdx: ALL_MEASURES.length,
+        sectionId: sec.id,
+        sectionLocalIdx: localIdx
+      });
+    });
+    sec.endIdx = ALL_MEASURES.length - 1;
+  });
+
+  // =========================================================
+  // 3. STATE
+  // =========================================================
+  const state = {
+    view: "tab",          // tab | chord | diagrams
+    style: "slow",        // slow | arpeggio | strum
+    keyId: "G_OPEN",
+    bpm: 66,
+    volume: 0.75,
+    metronome: true,
+    countIn: true,
+    autoScroll: true,
+    singleCol: false,
+    focusMode: false,
+    zoom: 1,
+    theme: "light",
+    loopSectionId: null,
+
+    isPlaying: false,
+    audioCtx: null,
+    timerId: null,
+    nextNoteTime: 0,
+    currentMeasureIdx: 0,
+    currentSlot: 0,
+    countInRemaining: 0
+  };
+
+  // =========================================================
+  // 4. HELPERS & TAB BUILDER
+  // =========================================================
+  function getChordDef(deg) {
+    return CHORD_FORMS[KEY_PRESETS[state.keyId].form][deg];
+  }
+
+  function getActiveChordAtSlot(measure, slot) {
+    let active = measure.chords[0];
+    for (const c of measure.chords) {
+      if (c.slot <= slot) active = c;
+    }
+    return active;
+  }
+
+  function getNextChordAfter(mIdx, slot) {
+    const m = ALL_MEASURES[mIdx];
+    const laterInBar = m.chords.find(c => c.slot > slot);
+    if (laterInBar) return getChordDef(laterInBar.deg).name;
+    if (mIdx + 1 < ALL_MEASURES.length) {
+      return getChordDef(ALL_MEASURES[mIdx + 1].chords[0].deg).name;
+    }
+    return "끝";
+  }
+
+  function getMeasureLyricText(measure) {
+    return Object.keys(measure.lyrics)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map(k => measure.lyrics[k])
+      .join(" ");
+  }
+
+  function isChordChangeSlot(measure, slot) {
+    return measure.chords.some(c => c.slot === slot);
+  }
+
+  function buildMeasureTab(measure) {
+    const slots = [];
+    for (let s = 0; s < 8; s++) {
+      const cEvent = getActiveChordAtSlot(measure, s);
+      const chord = getChordDef(cEvent.deg);
+      const frets = chord.frets;
+      const bass = chord.bass;
+      const changed = isChordChangeSlot(measure, s);
+
+      const sD = frets[2] >= 0 ? 2 : bass;
+      const sG = frets[3] >= 0 ? 3 : sD;
+      const sB = frets[4] >= 0 ? 4 : sG;
+      const sE = frets[5] >= 0 ? 5 : sB;
+
+      const notes = [];
+      let rh = "·";
+
+      if (state.style === "strum") {
+        const isDown = (s === 0 || s === 2 || s === 4 || s === 6 || changed);
+        const isUp = (!changed && (s === 3 || s === 7));
+        if (isDown || isUp) {
+          rh = isDown ? "↓" : "↑";
+          const startStr = isDown ? bass : Math.max(bass, 2);
+          for (let str = startStr; str <= 5; str++) {
+            if (frets[str] >= 0) {
+              notes.push({ str, fret: frets[str], voiceLead: chord.voiceLeadStr === str });
+            }
+          }
+        }
+      } else if (state.style === "slow") {
+        if (changed) {
+          rh = "p";
+          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass });
+          if (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0) {
+            notes.push({ str: chord.voiceLeadStr, fret: frets[chord.voiceLeadStr], voiceLead: true });
+            rh = "p+i";
+          } else if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
+            for (let str = bass + 1; str <= 5; str++) {
+              if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false });
+            }
+            rh = "roll";
+          } else if (sG !== bass) {
+            notes.push({ str: sG, fret: frets[sG], voiceLead: false });
+            rh = "p+i";
+          }
+        } else if (s === 2) {
+          rh = "m";
+          notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB });
+        } else if (s === 4) {
+          rh = "a";
+          notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE });
+        } else if (s === 6) {
+          rh = "m";
+          notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB });
+        }
+      } else {
+        if (changed) {
+          rh = "p";
+          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass });
+          if (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0) {
+            notes.push({ str: chord.voiceLeadStr, fret: frets[chord.voiceLeadStr], voiceLead: true });
+            rh = "p+i";
+          } else if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
+            for (let str = bass + 1; str <= 5; str++) {
+              if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false });
+            }
+            rh = "roll";
+          }
+        } else {
+          if (s === 1 || s === 3 || s === 5 || s === 7) {
+            rh = "i";
+            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG });
+          } else if (s === 2 || s === 6) {
+            rh = "m";
+            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB });
+          } else if (s === 4) {
+            rh = "a";
+            notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE });
+          }
+        }
+      }
+
+      if (measure.globalIdx === ALL_MEASURES.length - 1 && s > 0) {
+        slots.push({ notes: [], rh: "·" });
+      } else {
+        slots.push({ notes, rh });
+      }
+    }
+    return slots;
+  }
+
+  // =========================================================
+  // 5. WEB AUDIO ENGINE
+  // =========================================================
+  function ensureAudio() {
+    if (!state.audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      state.audioCtx = new AC();
+    }
+    if (state.audioCtx.state === "suspended") {
+      state.audioCtx.resume();
+    }
+  }
+
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function playGuitarNote(midi, time, duration = 2.0, velocity = 0.28) {
+    const ctx = state.audioCtx;
+    if (!ctx || state.volume <= 0.001) return;
+
+    const freq = midiToFreq(midi);
+    const masterGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(Math.min(4800, freq * 6.5), time);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), time + duration * 0.8);
+
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc2.type = "sawtooth";
+    osc1.frequency.setValueAtTime(freq, time);
+    osc2.frequency.setValueAtTime(freq * 2, time);
+
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.setValueAtTime(0.75, time);
+    g2.gain.setValueAtTime(0.18, time);
+
+    const peak = velocity * state.volume;
+    masterGain.gain.setValueAtTime(0.0001, time);
+    masterGain.gain.linearRampToValueAtTime(peak, time + 0.008);
+    masterGain.gain.exponentialRampToValueAtTime(peak * 0.35, time + 0.25);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+
+    osc1.connect(g1);
+    osc2.connect(g2);
+    g1.connect(filter);
+    g2.connect(filter);
+    filter.connect(masterGain);
+    masterGain.connect(ctx.destination);
+
+    osc1.start(time);
+    osc2.start(time);
+    osc1.stop(time + duration + 0.05);
+    osc2.stop(time + duration + 0.05);
+  }
+
+  function playMetronomeClick(time, accent = false, isPickup = false) {
+    const ctx = state.audioCtx;
+    if (!ctx || state.volume <= 0.001) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(isPickup ? 1320 : (accent ? 1050 : 760), time);
+    const vol = (accent || isPickup ? 0.22 : 0.12) * state.volume;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.linearRampToValueAtTime(vol, time + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(time);
+    osc.stop(time + 0.06);
+  }
+
+  function previewChord(deg) {
+    ensureAudio();
+    const preset = KEY_PRESETS[state.keyId];
+    const chord = getChordDef(deg);
+    const now = state.audioCtx.currentTime + 0.02;
+    let idx = 0;
+    for (let str = 0; str < 6; str++) {
+      if (chord.frets[str] >= 0) {
+        const midi = OPEN_MIDI[str] + chord.frets[str] + preset.pitchShift;
+        playGuitarNote(midi, now + idx * 0.038, 2.0, 0.24);
+        idx++;
+      }
+    }
+  }
+
+  function schedulerTick() {
+    if (!state.isPlaying || !state.audioCtx) return;
+    const lookahead = 0.12;
+    const ctx = state.audioCtx;
+
+    while (state.nextNoteTime < ctx.currentTime + lookahead) {
+      const secPerBeat = 60.0 / state.bpm;
+      const secPerEighth = secPerBeat / 2;
+
+      if (state.countInRemaining > 0) {
+        const beatNum = 4 - state.countInRemaining;
+        const isPickupBeat = (beatNum === 3 && ALL_MEASURES[state.currentMeasureIdx].sectionId === "verse1");
+        playMetronomeClick(state.nextNoteTime, beatNum === 0, isPickupBeat);
+        const scheduledTime = state.nextNoteTime;
+        const bCopy = beatNum;
+        const pickupCopy = isPickupBeat;
+        setTimeout(() => {
+          if (!state.isPlaying) return;
+          updateBeatUI(bCopy, pickupCopy ? "카운트인 · 나~!" : `카운트인 ${bCopy + 1}`, pickupCopy);
+        }, Math.max(0, (scheduledTime - ctx.currentTime) * 1000));
+
+        state.nextNoteTime += secPerBeat;
+        state.countInRemaining--;
+        continue;
+      }
+
+      const mIdx = state.currentMeasureIdx;
+      const slot = state.currentSlot;
+      const measure = ALL_MEASURES[mIdx];
+      const preset = KEY_PRESETS[state.keyId];
+      const tabSlots = buildMeasureTab(measure);
+      const slotData = tabSlots[slot];
+
+      if (state.metronome && slot % 2 === 0) {
+        playMetronomeClick(state.nextNoteTime, slot === 0, false);
+      }
+
+      if (slotData && slotData.notes.length > 0) {
+        const isStrum = state.style === "strum" || slotData.rh === "roll";
+        const isUp = slotData.rh === "↑";
+        const ordered = isUp ? [...slotData.notes].reverse() : slotData.notes;
+        ordered.forEach((n, idx) => {
+          const midi = OPEN_MIDI[n.str] + n.fret + preset.pitchShift;
+          const offset = isStrum ? idx * 0.022 : idx * 0.008;
+          const vel = isStrum ? 0.16 : (n.str === 0 || n.str === 1 ? 0.30 : 0.24);
+          const dur = (mIdx === ALL_MEASURES.length - 1) ? 3.4 : (state.style === "slow" ? 2.4 : (slot === 0 ? 1.8 : 1.3));
+          playGuitarNote(midi, state.nextNoteTime + offset, dur, vel);
+        });
+      }
+
+      const scheduledTime = state.nextNoteTime;
+      setTimeout(() => {
+        if (!state.isPlaying) return;
+        highlightPlayback(mIdx, slot);
+      }, Math.max(0, (scheduledTime - ctx.currentTime) * 1000));
+
+      state.nextNoteTime += secPerEighth;
+      state.currentSlot++;
+      if (state.currentSlot >= 8) {
+        state.currentSlot = 0;
+        if (state.loopSectionId) {
+          const sec = SONG_SECTIONS.find(s => s.id === state.loopSectionId);
+          if (sec && state.currentMeasureIdx >= sec.endIdx) {
+            state.currentMeasureIdx = sec.startIdx;
+          } else {
+            state.currentMeasureIdx++;
+          }
+        } else {
+          state.currentMeasureIdx++;
+        }
+
+        if (state.currentMeasureIdx >= ALL_MEASURES.length) {
+          const endDelay = Math.max(0, (state.nextNoteTime - ctx.currentTime) * 1000) + 400;
+          clearInterval(state.timerId);
+          state.timerId = null;
+          setTimeout(() => stopPlayback(), endDelay);
+          break;
+        }
+      }
+    }
+  }
+
+  function startPlayback(fromMeasureIdx = 0, useCountIn = state.countIn) {
+    ensureAudio();
+    if (state.timerId) clearInterval(state.timerId);
+    state.isPlaying = true;
+    state.currentMeasureIdx = fromMeasureIdx;
+    state.currentSlot = 0;
+    state.countInRemaining = useCountIn ? 4 : 0;
+    state.nextNoteTime = state.audioCtx.currentTime + 0.05;
+    document.getElementById("playBtn").textContent = "⏸ 일시정지";
+    document.getElementById("liveHud").classList.add("playing");
+    updateHudFor(fromMeasureIdx, 0);
+    state.timerId = setInterval(schedulerTick, 25);
+    schedulerTick();
+  }
+
+  function togglePlayPause() {
+    if (state.isPlaying) {
+      state.isPlaying = false;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      document.getElementById("playBtn").textContent = "▶ 이어서";
+      document.getElementById("liveHud").classList.remove("playing");
+      updateBeatUI(-1, "일시정지", false);
+    } else {
+      startPlayback(state.currentMeasureIdx, state.currentMeasureIdx === 0 && state.currentSlot === 0 ? state.countIn : false);
+    }
+  }
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+    state.currentMeasureIdx = 0;
+    state.currentSlot = 0;
+    state.countInRemaining = 0;
+    document.getElementById("playBtn").textContent = "▶ 재생";
+    document.getElementById("liveHud").classList.remove("playing");
+    updateBeatUI(-1, "대기 중", false);
+    clearHighlights();
+    updateHudFor(0, 0);
+  }
+
+  function updateBeatUI(beatIdx, label, isPickup) {
+    document.getElementById("statusLabel").textContent = label;
+    document.querySelectorAll(".beat-dot").forEach((dot, i) => {
+      dot.classList.remove("on", "pickup");
+      if (i === beatIdx) {
+        dot.classList.add(isPickup ? "pickup" : "on");
+      }
+    });
+  }
+
+  function updateHudFor(mIdx, slot) {
+    const m = ALL_MEASURES[mIdx] || ALL_MEASURES[0];
+    const activeEvent = getActiveChordAtSlot(m, slot);
+    const chord = getChordDef(activeEvent.deg);
+    document.getElementById("hudNowChord").textContent = chord.name;
+    document.getElementById("hudMiniSvg").innerHTML = createChordSVG(chord, true);
+    document.getElementById("hudNextChord").textContent = getNextChordAfter(mIdx, slot);
+    const lyricText = getMeasureLyricText(m) || "(연주)";
+    document.getElementById("hudLyric").textContent = `${mIdx + 1}마디 · ${lyricText}`;
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll(".measure-card.active, .cs-card.active").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".beat-now").forEach(el => el.classList.remove("beat-now"));
+  }
+
+  function highlightPlayback(mIdx, slot) {
+    const beat = Math.floor(slot / 2);
+    updateBeatUI(beat, `${mIdx + 1} / ${ALL_MEASURES.length}마디 · ${beat + 1}박`, false);
+    updateHudFor(mIdx, slot);
+
+    clearHighlights();
+    const card = document.querySelector(`.measure-card[data-midx="${mIdx}"]`);
+    if (card) {
+      card.classList.add("active");
+      card.querySelectorAll(`[data-slot="${slot}"]`).forEach(el => el.classList.add("beat-now"));
+      if (state.autoScroll && slot === 0) {
+        scrollCardIntoViewClean(card);
+      }
+    }
+    const csCard = document.querySelector(`.cs-card[data-midx="${mIdx}"]`);
+    if (csCard) {
+      csCard.classList.add("active");
+      if (state.autoScroll && slot === 0) {
+        scrollCardIntoViewClean(csCard);
+      }
+    }
+  }
+
+  function scrollCardIntoViewClean(el) {
+    const topbarH = document.querySelector(".topbar-wrap").offsetHeight || 120;
+    const rect = el.getBoundingClientRect();
+    const desiredTop = topbarH + 24;
+    if (rect.top < desiredTop || rect.bottom > window.innerHeight - 24) {
+      window.scrollTo({
+        top: window.scrollY + rect.top - desiredTop,
+        behavior: "smooth"
+      });
+    }
+  }
+
+  // =========================================================
+  // 6. SVG CHORD DIAGRAM GENERATOR (Full & Mini HUD size)
+  // =========================================================
+  function createChordSVG(chord, mini = false) {
+    const frets = chord.frets;
+    const positiveFrets = frets.filter(f => f > 0);
+    const maxFret = positiveFrets.length ? Math.max(...positiveFrets) : 3;
+    const minFret = positiveFrets.length ? Math.min(...positiveFrets) : 1;
+    const baseFret = maxFret > 4 ? minFret : 1;
+
+    const w = mini ? 54 : 116;
+    const h = mini ? 48 : 112;
+    const x0 = mini ? 9 : 20;
+    const y0 = mini ? 10 : 22;
+    const dx = mini ? 7.2 : 16;
+    const dy = mini ? 8.2 : 18;
+    const r = mini ? 2.5 : 5.5;
+
+    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+
+    if (baseFret === 1) {
+      svg += `<line x1="${x0}" y1="${y0}" x2="${x0 + dx * 5}" y2="${y0}" stroke="currentColor" stroke-width="${mini ? 2 : 3.5}" />`;
+    } else {
+      svg += `<line x1="${x0}" y1="${y0}" x2="${x0 + dx * 5}" y2="${y0}" stroke="var(--tab-line)" stroke-width="1.2" />`;
+      if (!mini) svg += `<text x="6" y="${y0 + 13}" font-size="11" font-weight="700" fill="var(--text-muted)">${baseFret}f</text>`;
+    }
+
+    for (let f = 1; f <= 4; f++) {
+      svg += `<line x1="${x0}" y1="${y0 + f * dy}" x2="${x0 + dx * 5}" y2="${y0 + f * dy}" stroke="var(--tab-line)" stroke-width="${mini ? 0.8 : 1.2}" />`;
+    }
+    for (let s = 0; s < 6; s++) {
+      svg += `<line x1="${x0 + s * dx}" y1="${y0}" x2="${x0 + s * dx}" y2="${y0 + 4 * dy}" stroke="var(--tab-line)" stroke-width="${mini ? 0.8 : 1.2}" />`;
+    }
+
+    for (let s = 0; s < 6; s++) {
+      const f = frets[s];
+      const cx = x0 + s * dx;
+      if (f === -1) {
+        svg += `<text x="${cx}" y="${y0 - (mini ? 2.5 : 6)}" text-anchor="middle" font-size="${mini ? 7 : 11}" font-weight="700" fill="var(--text-muted)">×</text>`;
+      } else if (f === 0) {
+        svg += `<circle cx="${cx}" cy="${y0 - (mini ? 4.2 : 9)}" r="${mini ? 1.8 : 3.8}" fill="none" stroke="var(--text)" stroke-width="${mini ? 1 : 1.5}" />`;
+      } else {
+        const rel = f - baseFret + 1;
+        const cy = y0 + (rel - 0.5) * dy;
+        const fill = chord.voiceLeadStr === s ? "var(--accent-2)" : "var(--accent)";
+        svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" />`;
+      }
+    }
+
+    svg += `</svg>`;
+    return svg;
+  }
+
+  // =========================================================
+  // 7. RENDERING
+  // =========================================================
+  function renderHeaderBadges() {
+    const preset = KEY_PRESETS[state.keyId];
+    const styleLabel = state.style === "slow" ? "4비트 아르페지오" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
+    document.getElementById("metaBadges").innerHTML = `
+      <span class="badge accent">${preset.badge}</span>
+      <span class="badge">4/4 · BPM ${state.bpm}</span>
+      <span class="badge green">${styleLabel}</span>
+      <button class="btn" id="tipsToggleBtn" style="padding:3px 9px;font-size:11.5px;">연주 팁 ▾</button>
+    `;
+    document.getElementById("tipsToggleBtn").addEventListener("click", () => {
+      const p = document.getElementById("tipsPanel");
+      p.classList.toggle("hidden");
+    });
+  }
+
+  function renderSectionNav() {
+    const nav = document.getElementById("sectionNav");
+    nav.innerHTML = SONG_SECTIONS.map(sec => `
+      <button class="section-pill" data-jump="${sec.id}">${sec.badge} · ${sec.title} (${sec.time})</button>
+    `).join("");
+    nav.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(`sec-${btn.dataset.jump}`);
+        if (target) scrollCardIntoViewClean(target);
+      });
+    });
+  }
+
+  function renderSheet() {
+    renderHeaderBadges();
+    updateHudFor(state.currentMeasureIdx, state.currentSlot);
+    const container = document.getElementById("sheetContainer");
+    container.innerHTML = "";
+
+    if (state.view === "diagrams") {
+      const usedDegs = new Set();
+      ALL_MEASURES.forEach(m => m.chords.forEach(c => usedDegs.add(c.deg)));
+      const preset = KEY_PRESETS[state.keyId];
+      const section = document.createElement("section");
+      section.className = "section-block";
+      section.innerHTML = `
+        <div class="section-header">
+          <span class="section-badge">CHORDS</span>
+          <span class="section-title">사용 코드표 — ${preset.label}</span>
+          <span class="section-time">클릭하면 실제 기타 소리를 미리 들을 수 있습니다</span>
+        </div>
+        <div class="chord-diagrams-grid">
+          ${[...usedDegs].map(deg => {
+            const c = getChordDef(deg);
+            return `
+              <div class="chord-diagram-card" data-deg="${deg}">
+                <div class="chord-diagram-name">${c.name}</div>
+                <div class="chord-diagram-sub">${c.note || ""}</div>
+                ${createChordSVG(c, false)}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      section.querySelectorAll(".chord-diagram-card").forEach(card => {
+        card.addEventListener("click", () => previewChord(card.dataset.deg));
+      });
+      container.appendChild(section);
+      return;
+    }
+
+    SONG_SECTIONS.forEach(sec => {
+      const secEl = document.createElement("section");
+      secEl.className = "section-block";
+      secEl.id = `sec-${sec.id}`;
+
+      const isLooping = state.loopSectionId === sec.id;
+      secEl.innerHTML = `
+        <div class="section-header">
+          <span class="section-badge">${sec.badge}</span>
+          <span class="section-title">${sec.title}</span>
+          <span class="section-time">${sec.time}</span>
+          <div class="section-actions">
+            <button class="mini-btn play-sec-btn">▶ 여기서부터</button>
+            <button class="mini-btn loop-sec-btn ${isLooping ? "looping" : ""}">${isLooping ? "🔁 반복 중" : "🔁 구간반복"}</button>
+          </div>
+        </div>
+        ${sec.pickup ? `<div class="pickup-bar">🎤 ${sec.pickup}</div>` : ""}
+      `;
+
+      secEl.querySelector(".play-sec-btn").addEventListener("click", () => {
+        startPlayback(sec.startIdx, sec.id === "verse1" ? state.countIn : false);
+      });
+
+      secEl.querySelector(".loop-sec-btn").addEventListener("click", () => {
+        state.loopSectionId = (state.loopSectionId === sec.id) ? null : sec.id;
+        renderSheet();
+      });
+
+      if (state.view === "tab") {
+        const grid = document.createElement("div");
+        grid.className = `measures-grid ${state.singleCol ? "single-col" : ""}`;
+
+        sec.measures.forEach((m, localIdx) => {
+          const gIdx = sec.startIdx + localIdx;
+          const measureObj = ALL_MEASURES[gIdx];
+          const tabSlots = buildMeasureTab(measureObj);
+
+          const card = document.createElement("div");
+          card.className = "measure-card";
+          card.dataset.midx = gIdx;
+
+          let chordCellsHtml = "";
+          for (let s = 0; s < 8; s++) {
+            const ev = measureObj.chords.find(c => c.slot === s);
+            if (ev) {
+              const cDef = getChordDef(ev.deg);
+              chordCellsHtml += `<span class="chord-slot ${ev.passing ? "passing" : ""}">${cDef.name}</span>`;
+            } else {
+              chordCellsHtml += `<span class="chord-slot"></span>`;
+            }
+          }
+
+          let lyrHtml = "";
+          for (let s = 0; s < 8; s++) {
+            const txt = measureObj.lyrics[s] || "";
+            lyrHtml += `<span class="lyric-cell" data-slot="${s}">${txt}</span>`;
+          }
+
+          let stringsHtml = "";
+          for (let visualRow = 0; visualRow < 6; visualRow++) {
+            const strIdx = 5 - visualRow;
+            let cells = "";
+            for (let s = 0; s < 8; s++) {
+              const hit = tabSlots[s].notes.find(n => n.str === strIdx);
+              if (hit) {
+                cells += `<div class="tab-cell ${hit.voiceLead ? "voice-lead" : ""}" data-slot="${s}"><span class="fret-num">${hit.fret}</span></div>`;
+              } else {
+                cells += `<div class="tab-cell" data-slot="${s}"></div>`;
+              }
+            }
+            stringsHtml += `
+              <div class="tab-string">
+                <span class="string-name">${STRING_NAMES[visualRow]}</span>
+                ${cells}
+              </div>
+            `;
+          }
+
+          let rhHtml = `<span class="beat-num-tag">박자</span>`;
+          for (let s = 0; s < 8; s++) {
+            const isQ = (s % 2 === 0);
+            const label = tabSlots[s].rh !== "·" ? tabSlots[s].rh : (isQ ? String(s / 2 + 1) : "·");
+            rhHtml += `<span class="rh-cell ${isQ ? "quarter" : ""}" data-slot="${s}">${label}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="measure-head">
+              <span class="measure-num">${gIdx + 1}M</span>
+              ${chordCellsHtml}
+            </div>
+            <div class="lyric-row">
+              <span class="lyric-label">가사</span>
+              ${lyrHtml}
+            </div>
+            <div class="tab-staff">${stringsHtml}</div>
+            <div class="beat-rh-row">${rhHtml}</div>
+            ${measureObj.tip ? `<div class="measure-tip">💡 ${measureObj.tip.replace("{VL}", VL_TEXT[KEY_PRESETS[state.keyId].form])}</div>` : ""}
+          `;
+
+          card.addEventListener("click", () => startPlayback(gIdx, false));
+          grid.appendChild(card);
+        });
+
+        secEl.appendChild(grid);
+      } else if (state.view === "chord") {
+        const grid = document.createElement("div");
+        grid.className = `chord-sheet-grid ${state.singleCol ? "single-col" : ""}`;
+
+        sec.measures.forEach((m, localIdx) => {
+          const gIdx = sec.startIdx + localIdx;
+          const measureObj = ALL_MEASURES[gIdx];
+          const chordHtml = measureObj.chords.map((c, idx) => {
+            const nextSlot = (idx + 1 < measureObj.chords.length) ? measureObj.chords[idx + 1].slot : 8;
+            const beats = (nextSlot - c.slot) / 2;
+            const cDef = getChordDef(c.deg);
+            return `<span>${cDef.name} <span class="cs-beat-badge">${beats}박</span></span>`;
+          }).join(" → ");
+
+          const card = document.createElement("div");
+          card.className = "cs-card";
+          card.dataset.midx = gIdx;
+          card.innerHTML = `
+            <div class="cs-top">
+              <div class="cs-chords">${chordHtml}</div>
+              <span class="measure-num">${gIdx + 1}M</span>
+            </div>
+            <div class="cs-lyrics">${getMeasureLyricText(measureObj) || "(연주)"}</div>
+          `;
+          card.addEventListener("click", () => startPlayback(gIdx, false));
+          grid.appendChild(card);
+        });
+
+        secEl.appendChild(grid);
+      }
+
+      container.appendChild(secEl);
+    });
+  }
+
+  // =========================================================
+  // 8. UI & KEYBOARD EVENT BINDINGS
+  // =========================================================
+  function setBpm(newBpm) {
+    state.bpm = Math.max(40, Math.min(92, newBpm));
+    document.getElementById("bpmVal").textContent = state.bpm;
+    document.getElementById("bpmSlider").value = state.bpm;
+    renderHeaderBadges();
+  }
+
+  document.getElementById("viewModeGroup").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    state.view = btn.dataset.view;
+    document.querySelectorAll("#viewModeGroup button").forEach(b => b.classList.toggle("active", b === btn));
+    renderSheet();
+  });
+
+  document.getElementById("styleModeGroup").addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    state.style = btn.dataset.style;
+    document.querySelectorAll("#styleModeGroup button").forEach(b => b.classList.toggle("active", b === btn));
+    renderSheet();
+  });
+
+  document.getElementById("keySelect").addEventListener("change", e => {
+    state.keyId = e.target.value;
+    renderSheet();
+  });
+
+  document.getElementById("playBtn").addEventListener("click", togglePlayPause);
+  document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+  document.getElementById("bpmDownBtn").addEventListener("click", () => setBpm(state.bpm - 2));
+  document.getElementById("bpmUpBtn").addEventListener("click", () => setBpm(state.bpm + 2));
+  document.getElementById("bpmSlider").addEventListener("input", e => setBpm(Number(e.target.value)));
+
+  document.getElementById("volSlider").addEventListener("input", e => {
+    const v = Number(e.target.value);
+    state.volume = v / 100;
+    document.getElementById("volVal").textContent = v;
+  });
+
+  document.getElementById("colToggleBtn").addEventListener("click", e => {
+    state.singleCol = !state.singleCol;
+    e.target.textContent = state.singleCol ? "1열" : "2열";
+    e.target.classList.toggle("active-toggle", state.singleCol);
+    renderSheet();
+  });
+
+  document.getElementById("focusBtn").addEventListener("click", e => {
+    state.focusMode = !state.focusMode;
+    document.body.classList.toggle("focus-mode", state.focusMode);
+    e.target.classList.toggle("active-toggle", state.focusMode);
+  });
+
+  document.getElementById("settingsBtn").addEventListener("click", e => {
+    const drawer = document.getElementById("settingsDrawer");
+    drawer.classList.toggle("hidden");
+    e.target.classList.toggle("active-toggle", !drawer.classList.contains("hidden"));
+  });
+
+  document.getElementById("metroBtn").addEventListener("click", e => {
+    state.metronome = !state.metronome;
+    e.target.textContent = `메트로놈 ${state.metronome ? "ON" : "OFF"}`;
+    e.target.classList.toggle("active-toggle", state.metronome);
+  });
+
+  document.getElementById("countInBtn").addEventListener("click", e => {
+    state.countIn = !state.countIn;
+    e.target.textContent = `카운트인 ${state.countIn ? "ON" : "OFF"}`;
+    e.target.classList.toggle("active-toggle", state.countIn);
+  });
+
+  document.getElementById("scrollBtn").addEventListener("click", e => {
+    state.autoScroll = !state.autoScroll;
+    e.target.textContent = `자동스크롤 ${state.autoScroll ? "ON" : "OFF"}`;
+    e.target.classList.toggle("active-toggle", state.autoScroll);
+  });
+
+  document.getElementById("zoomOutBtn").addEventListener("click", () => {
+    state.zoom = Math.max(0.85, +(state.zoom - 0.1).toFixed(2));
+    document.documentElement.style.setProperty("--scale", state.zoom);
+  });
+
+  document.getElementById("zoomInBtn").addEventListener("click", () => {
+    state.zoom = Math.min(1.35, +(state.zoom + 0.1).toFixed(2));
+    document.documentElement.style.setProperty("--scale", state.zoom);
+  });
+
+  document.getElementById("themeBtn").addEventListener("click", e => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    e.target.textContent = state.theme === "dark" ? "주간모드" : "야간모드";
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  // Keyboard shortcuts for hands-free / quick guitar practice
+  window.addEventListener("keydown", e => {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePlayPause();
+    } else if (e.code === "Escape") {
+      stopPlayback();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      const next = Math.min(ALL_MEASURES.length - 1, state.currentMeasureIdx + 1);
+      if (state.isPlaying) startPlayback(next, false);
+      else { state.currentMeasureIdx = next; updateHudFor(next, 0); }
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      const prev = Math.max(0, state.currentMeasureIdx - 1);
+      if (state.isPlaying) startPlayback(prev, false);
+      else { state.currentMeasureIdx = prev; updateHudFor(prev, 0); }
+    } else if (e.key === "[") {
+      setBpm(state.bpm - 2);
+    } else if (e.key === "]") {
+      setBpm(state.bpm + 2);
+    }
+  });
+
+  // Initial render
+  renderSectionNav();
+  renderSheet();
+})();
+</script>
+</body>
+</html>
