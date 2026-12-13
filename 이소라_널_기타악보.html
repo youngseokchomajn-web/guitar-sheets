@@ -1347,17 +1347,66 @@
   }
 
   // =========================================================
-  // 5. WEB AUDIO ENGINE
+  // 5. WEB AUDIO ENGINE (iOS Chrome / Safari WKWebView Safe)
   // =========================================================
+  let iosAudioUnlocked = false;
+  let masterCompressor = null;
+
+  // Tiny 0.05s silent PCM WAV data URI: playing this once inside a user gesture
+  // switches iOS Chrome/Safari from "ambient" (muted by side switch) to "playback" session!
+  const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+  let silentAudioEl = null;
+
+  function unlockIOSMediaSession() {
+    if (iosAudioUnlocked) return;
+    try {
+      if (!silentAudioEl) {
+        silentAudioEl = new Audio(SILENT_WAV_URI);
+        silentAudioEl.setAttribute("playsinline", "");
+        silentAudioEl.loop = false;
+        silentAudioEl.volume = 0.01;
+      }
+      const p = silentAudioEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => { iosAudioUnlocked = true; }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
   function ensureAudio() {
+    unlockIOSMediaSession();
     if (!state.audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       state.audioCtx = new AC();
+      masterCompressor = state.audioCtx.createDynamicsCompressor();
+      masterCompressor.threshold.setValueAtTime(-14, state.audioCtx.currentTime);
+      masterCompressor.ratio.setValueAtTime(3, state.audioCtx.currentTime);
+      masterCompressor.connect(state.audioCtx.destination);
     }
-    if (state.audioCtx.state === "suspended") {
-      state.audioCtx.resume();
+    const ctx = state.audioCtx;
+    // Play a 1-sample silent buffer synchronously inside user gesture to wake iOS WKWebView audio
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch (_) {}
+
+    if (ctx.state === "suspended" || ctx.state === "interrupted") {
+      return ctx.resume().catch(() => {});
     }
+    return Promise.resolve();
   }
+
+  // Unlock audio eagerly on first touch/click anywhere on iOS Chrome/Safari
+  ["touchstart", "pointerdown", "click"].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (!iosAudioUnlocked || (state.audioCtx && state.audioCtx.state !== "running")) {
+        ensureAudio();
+      }
+    }, { passive: true, capture: true });
+  });
 
   function midiToFreq(midi) {
     return 440 * Math.pow(2, (midi - 69) / 12);
@@ -1367,74 +1416,77 @@
     const ctx = state.audioCtx;
     if (!ctx || state.volume <= 0.001) return;
 
+    const safeTime = Math.max(time, ctx.currentTime + 0.005);
     const freq = midiToFreq(midi);
     const masterGain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(4800, freq * 6.5), time);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), time + duration * 0.8);
+    filter.frequency.setValueAtTime(Math.min(4800, freq * 6.5), safeTime);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), safeTime + duration * 0.8);
 
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
     osc1.type = "triangle";
     osc2.type = "sawtooth";
-    osc1.frequency.setValueAtTime(freq, time);
-    osc2.frequency.setValueAtTime(freq * 2, time);
+    osc1.frequency.setValueAtTime(freq, safeTime);
+    osc2.frequency.setValueAtTime(freq * 2, safeTime);
 
     const g1 = ctx.createGain();
     const g2 = ctx.createGain();
-    g1.gain.setValueAtTime(0.75, time);
-    g2.gain.setValueAtTime(0.18, time);
+    g1.gain.setValueAtTime(0.78, safeTime);
+    g2.gain.setValueAtTime(0.20, safeTime);
 
-    const peak = velocity * state.volume;
-    masterGain.gain.setValueAtTime(0.0001, time);
-    masterGain.gain.linearRampToValueAtTime(peak, time + 0.008);
-    masterGain.gain.exponentialRampToValueAtTime(peak * 0.35, time + 0.25);
-    masterGain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    const peak = Math.min(0.95, velocity * state.volume * 1.45);
+    masterGain.gain.setValueAtTime(0.0001, safeTime);
+    masterGain.gain.linearRampToValueAtTime(peak, safeTime + 0.008);
+    masterGain.gain.exponentialRampToValueAtTime(peak * 0.38, safeTime + 0.25);
+    masterGain.gain.exponentialRampToValueAtTime(0.0001, safeTime + duration);
 
     osc1.connect(g1);
     osc2.connect(g2);
     g1.connect(filter);
     g2.connect(filter);
     filter.connect(masterGain);
-    masterGain.connect(ctx.destination);
+    masterGain.connect(masterCompressor || ctx.destination);
 
-    osc1.start(time);
-    osc2.start(time);
-    osc1.stop(time + duration + 0.05);
-    osc2.stop(time + duration + 0.05);
+    osc1.start(safeTime);
+    osc2.start(safeTime);
+    osc1.stop(safeTime + duration + 0.05);
+    osc2.stop(safeTime + duration + 0.05);
   }
 
   function playMetronomeClick(time, accent = false, isPickup = false) {
     const ctx = state.audioCtx;
     if (!ctx || state.volume <= 0.001) return;
+    const safeTime = Math.max(time, ctx.currentTime + 0.005);
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = "sine";
-    osc.frequency.setValueAtTime(isPickup ? 1320 : (accent ? 1050 : 760), time);
-    const vol = (accent || isPickup ? 0.22 : 0.12) * state.volume;
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.linearRampToValueAtTime(vol, time + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.055);
+    osc.frequency.setValueAtTime(isPickup ? 1320 : (accent ? 1050 : 760), safeTime);
+    const vol = (accent || isPickup ? 0.28 : 0.16) * state.volume;
+    gain.gain.setValueAtTime(0.0001, safeTime);
+    gain.gain.linearRampToValueAtTime(vol, safeTime + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, safeTime + 0.055);
     osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(time);
-    osc.stop(time + 0.06);
+    gain.connect(masterCompressor || ctx.destination);
+    osc.start(safeTime);
+    osc.stop(safeTime + 0.06);
   }
 
   function previewChord(deg) {
-    ensureAudio();
-    const preset = KEY_PRESETS[state.keyId];
-    const chord = getChordDef(deg);
-    const now = state.audioCtx.currentTime + 0.02;
-    let idx = 0;
-    for (let str = 0; str < 6; str++) {
-      if (chord.frets[str] >= 0) {
-        const midi = OPEN_MIDI[str] + chord.frets[str] + preset.pitchShift;
-        playGuitarNote(midi, now + idx * 0.038, 2.0, 0.24);
-        idx++;
+    ensureAudio().then(() => {
+      const preset = KEY_PRESETS[state.keyId];
+      const chord = getChordDef(deg);
+      const now = state.audioCtx.currentTime + 0.03;
+      let idx = 0;
+      for (let str = 0; str < 6; str++) {
+        if (chord.frets[str] >= 0) {
+          const midi = OPEN_MIDI[str] + chord.frets[str] + preset.pitchShift;
+          playGuitarNote(midi, now + idx * 0.038, 2.0, 0.26);
+          idx++;
+        }
       }
-    }
+    });
   }
 
   function schedulerTick() {
@@ -1520,18 +1572,24 @@
   }
 
   function startPlayback(fromMeasureIdx = 0, useCountIn = state.countIn) {
-    ensureAudio();
-    if (state.timerId) clearInterval(state.timerId);
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
     state.isPlaying = true;
     state.currentMeasureIdx = fromMeasureIdx;
     state.currentSlot = 0;
     state.countInRemaining = useCountIn ? 4 : 0;
-    state.nextNoteTime = state.audioCtx.currentTime + 0.05;
     document.getElementById("playBtn").textContent = "⏸ 일시정지";
     document.getElementById("liveHud").classList.add("playing");
     updateHudFor(fromMeasureIdx, 0);
-    state.timerId = setInterval(schedulerTick, 25);
-    schedulerTick();
+
+    ensureAudio().then(() => {
+      if (!state.isPlaying || !state.audioCtx) return;
+      state.nextNoteTime = state.audioCtx.currentTime + 0.06;
+      state.timerId = setInterval(schedulerTick, 25);
+      schedulerTick();
+    });
   }
 
   function togglePlayPause() {
