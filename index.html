@@ -847,6 +847,7 @@
     <div class="play-group">
       <button class="btn btn-primary" id="playBtn" title="단축키: Space">▶ 재생</button>
       <button class="btn btn-icon" id="stopBtn" title="단축키: Esc">⏹</button>
+      <button class="btn btn-icon" id="testAudioBtn" title="모바일 소리 테스트">🔊</button>
     </div>
 
     <div class="bpm-stepper" title="단축키: [ / ]">
@@ -940,7 +941,7 @@
   <div class="song-strip">
     <div class="song-title-group">
       <h1 class="song-title">이소라 — 널 (You)</h1>
-      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보</span>
+      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보 (v2.2)</span>
     </div>
     <div class="meta-badges" id="metaBadges"></div>
   </div>
@@ -1347,34 +1348,69 @@
   }
 
   // =========================================================
-  // 5. WEB AUDIO ENGINE (iOS Chrome / Safari WKWebView Safe)
+  // 5. WEB AUDIO ENGINE (iOS Chrome / Safari WKWebView Bulletproof)
   // =========================================================
-  let iosAudioUnlocked = false;
   let masterCompressor = null;
-
-  // Tiny 0.05s silent PCM WAV data URI: playing this once inside a user gesture
-  // switches iOS Chrome/Safari from "ambient" (muted by side switch) to "playback" session!
-  const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
   let silentAudioEl = null;
 
-  function unlockIOSMediaSession() {
-    if (iosAudioUnlocked) return;
+  // Build a spec-compliant 1-second silent PCM WAV Blob URL (8000Hz, 16-bit mono)
+  function createSilentWavUrl() {
+    const sampleRate = 8000;
+    const numSamples = sampleRate; // 1.0 sec
+    const dataSize = numSamples * 2;
+    const buffer = new ArrayBuffer(44 + dataSize);
+    const view = new DataView(buffer);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + dataSize, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // Mono
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, dataSize, true);
+    // Remaining bytes are already 0 (silence)
+    return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
+  }
+
+  function keepIOSAudioSessionActive(active) {
+    // 1) Official iOS 17+ WebKit AudioSession API (forces Media Playback, bypasses mute switch)
+    try {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (_) {}
+
+    // 2) Continuous looping silent <audio playsinline> fallback for iOS Chrome WKWebView
     try {
       if (!silentAudioEl) {
-        silentAudioEl = new Audio(SILENT_WAV_URI);
+        silentAudioEl = document.createElement("audio");
+        silentAudioEl.src = createSilentWavUrl();
         silentAudioEl.setAttribute("playsinline", "");
-        silentAudioEl.loop = false;
+        silentAudioEl.setAttribute("webkit-playsinline", "");
+        silentAudioEl.loop = true;
         silentAudioEl.volume = 0.01;
+        silentAudioEl.style.display = "none";
+        document.body.appendChild(silentAudioEl);
       }
-      const p = silentAudioEl.play();
-      if (p && typeof p.then === "function") {
-        p.then(() => { iosAudioUnlocked = true; }).catch(() => {});
+      if (active) {
+        if (silentAudioEl.paused) {
+          const p = silentAudioEl.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } else {
+        if (!silentAudioEl.paused) silentAudioEl.pause();
       }
     } catch (_) {}
   }
 
-  function ensureAudio() {
-    unlockIOSMediaSession();
+  function ensureAudio(keepLooping = true) {
+    keepIOSAudioSessionActive(keepLooping);
     if (!state.audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       state.audioCtx = new AC();
@@ -1384,7 +1420,7 @@
       masterCompressor.connect(state.audioCtx.destination);
     }
     const ctx = state.audioCtx;
-    // Play a 1-sample silent buffer synchronously inside user gesture to wake iOS WKWebView audio
+    // Play a 1-sample silent Web Audio buffer synchronously inside the gesture
     try {
       const buf = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
@@ -1399,11 +1435,11 @@
     return Promise.resolve();
   }
 
-  // Unlock audio eagerly on first touch/click anywhere on iOS Chrome/Safari
-  ["touchstart", "pointerdown", "click"].forEach(evt => {
+  // Eagerly unlock on first touch/click on mobile
+  ["touchstart", "click"].forEach(evt => {
     window.addEventListener(evt, () => {
-      if (!iosAudioUnlocked || (state.audioCtx && state.audioCtx.state !== "running")) {
-        ensureAudio();
+      if (!state.audioCtx || state.audioCtx.state !== "running") {
+        ensureAudio(state.isPlaying);
       }
     }, { passive: true, capture: true });
   });
@@ -1595,6 +1631,7 @@
   function togglePlayPause() {
     if (state.isPlaying) {
       state.isPlaying = false;
+      keepIOSAudioSessionActive(false);
       if (state.timerId) {
         clearInterval(state.timerId);
         state.timerId = null;
@@ -1609,6 +1646,7 @@
 
   function stopPlayback() {
     state.isPlaying = false;
+    keepIOSAudioSessionActive(false);
     if (state.timerId) {
       clearInterval(state.timerId);
       state.timerId = null;
@@ -1978,6 +2016,11 @@
 
   document.getElementById("playBtn").addEventListener("click", togglePlayPause);
   document.getElementById("stopBtn").addEventListener("click", stopPlayback);
+  document.getElementById("testAudioBtn").addEventListener("click", () => {
+    previewChord("I");
+    document.getElementById("statusLabel").textContent =
+      `소리 테스트 (${state.audioCtx ? state.audioCtx.state : "init"})`;
+  });
   document.getElementById("bpmDownBtn").addEventListener("click", () => setBpm(state.bpm - 2));
   document.getElementById("bpmUpBtn").addEventListener("click", () => setBpm(state.bpm + 2));
   document.getElementById("bpmSlider").addEventListener("input", e => setBpm(Number(e.target.value)));
