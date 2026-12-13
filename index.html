@@ -880,7 +880,7 @@
   <!-- Collapsible Settings Drawer -->
   <div class="settings-drawer hidden" id="settingsDrawer">
     <div class="segmented green" id="styleModeGroup">
-      <button class="active" data-style="slow">4비트 아르페지오</button>
+      <button class="active" data-style="slow">커버 핑거스타일</button>
       <button data-style="arpeggio">8비트 아르페지오</button>
       <button data-style="strum">스트로크</button>
     </div>
@@ -896,7 +896,7 @@
       <span class="slider-val" id="volVal">75</span>
     </label>
 
-    <button class="btn active-toggle" id="metroBtn">메트로놈 ON</button>
+    <button class="btn" id="metroBtn">메트로놈 OFF</button>
     <button class="btn active-toggle" id="countInBtn">카운트인 ON</button>
     <button class="btn active-toggle" id="scrollBtn">자동스크롤 ON</button>
     <button class="btn" id="zoomOutBtn">A−</button>
@@ -941,7 +941,7 @@
   <div class="song-strip">
     <div class="song-title-group">
       <h1 class="song-title">이소라 — 널 (You)</h1>
-      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보 (v2.2)</span>
+      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보 (v2.3)</span>
     </div>
     <div class="meta-badges" id="metaBadges"></div>
   </div>
@@ -1200,8 +1200,8 @@
     style: "slow",        // slow | arpeggio | strum
     keyId: "G_OPEN",
     bpm: 66,
-    volume: 0.75,
-    metronome: true,
+    volume: 0.80,
+    metronome: false,
     countIn: true,
     autoScroll: true,
     singleCol: false,
@@ -1286,30 +1286,56 @@
           }
         }
       } else if (state.style === "slow") {
+        // Cover-video (dUVxRlrhdhM) intimate ballad fingerstyle:
+        // Warm rolled chord on chord changes + delicate breathing inner notes
+        const hasMidChange = measure.chords.some(c => c.slot === 4);
         if (changed) {
-          rh = "p";
-          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass });
-          if (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0) {
-            notes.push({ str: chord.voiceLeadStr, fret: frets[chord.voiceLeadStr], voiceLead: true });
-            rh = "p+i";
-          } else if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
+          rh = "roll";
+          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass, velScale: 1.0 });
+          if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
             for (let str = bass + 1; str <= 5; str++) {
-              if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false });
+              if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false, velScale: 0.85 });
             }
-            rh = "roll";
-          } else if (sG !== bass) {
-            notes.push({ str: sG, fret: frets[sG], voiceLead: false });
-            rh = "p+i";
+          } else {
+            // Pick warm 3-4 note fingerstyle cluster (bass + guide/D/G + B)
+            const midStr = (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0)
+              ? chord.voiceLeadStr
+              : (sG !== bass ? sG : sD);
+            if (midStr !== bass && frets[midStr] >= 0) {
+              notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: 0.88 });
+            }
+            if (sB !== bass && sB !== midStr && frets[sB] >= 0) {
+              notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.82 });
+            }
+            if (!hasMidChange && sE !== bass && sE !== sB && sE !== midStr && frets[sE] >= 0) {
+              notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE, velScale: 0.72 });
+            }
           }
-        } else if (s === 2) {
-          rh = "m";
-          notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB });
-        } else if (s === 4) {
-          rh = "a";
-          notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE });
-        } else if (s === 6) {
-          rh = "m";
-          notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB });
+        } else if (!hasMidChange) {
+          // 4-beat single chord bar: breathing ballad pattern (1:roll, 2&:i, 3:m+a, 4:i)
+          if (s === 3) {
+            rh = "i";
+            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.56 });
+          } else if (s === 4) {
+            rh = "m+a";
+            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.72 });
+            if (sE !== sB && frets[sE] >= 0) {
+              notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE, velScale: 0.66 });
+            }
+          } else if (s === 6) {
+            rh = "i";
+            const connectStr = (sD !== bass && frets[sD] >= 0 && sD !== sG) ? sD : sG;
+            notes.push({ str: connectStr, fret: frets[connectStr], voiceLead: chord.voiceLeadStr === connectStr, velScale: 0.54 });
+          }
+        } else {
+          // 2+2 beat bar: 1:roll, 2:m(soft), 3:roll(new chord), 4:i(soft)
+          if (s === 2) {
+            rh = "m";
+            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.58 });
+          } else if (s === 6) {
+            rh = "i";
+            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.55 });
+          }
         }
       } else {
         if (changed) {
@@ -1348,15 +1374,96 @@
   }
 
   // =========================================================
-  // 5. WEB AUDIO ENGINE (iOS Chrome / Safari WKWebView Bulletproof)
+  // 5. WEB AUDIO ENGINE — Karplus-Strong Acoustic Guitar + Warm Room Reverb
+  //    (iOS Chrome / Safari WKWebView Bulletproof)
   // =========================================================
   let masterCompressor = null;
+  let guitarBus = null;
   let silentAudioEl = null;
+  const pluckBufferCache = new Map();
+
+  function createWarmRoomImpulse(ctx, seconds = 1.9, decay = 2.6) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const ir = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, decay);
+        const white = Math.random() * 2 - 1;
+        // Soft lowpass on reverb tail for warm acoustic room ambience
+        lp = lp * 0.72 + white * 0.28;
+        data[i] = lp * env * 0.6;
+      }
+    }
+    return ir;
+  }
+
+  // Synthesize a warm, realistic finger-plucked acoustic guitar string via Karplus-Strong
+  function getAcousticStringBuffer(ctx, midi) {
+    const key = `${ctx.sampleRate}_${midi}`;
+    if (pluckBufferCache.has(key)) return pluckBufferCache.get(key);
+
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const rate = ctx.sampleRate;
+    const duration = midi < 52 ? 3.2 : (midi < 60 ? 2.7 : 2.3);
+    const totalSamples = Math.floor(rate * duration);
+    const period = rate / freq;
+    const N = Math.floor(period);
+    const frac = period - N;
+
+    const ring = new Float32Array(N + 2);
+    // Warm finger-plucked excitation (smoothed noise + subtle fundamental warmth)
+    let smooth = 0;
+    for (let i = 0; i < N; i++) {
+      const noise = (Math.random() * 2 - 1);
+      smooth = smooth * 0.62 + noise * 0.38; // soft fingertip attack, no harsh pick click
+      const fund = Math.sin((2 * Math.PI * i) / period) * 0.35;
+      ring[i] = smooth * 0.75 + fund;
+    }
+    // Remove DC offset from excitation
+    let mean = 0;
+    for (let i = 0; i < N; i++) mean += ring[i];
+    mean /= N;
+    for (let i = 0; i < N; i++) ring[i] -= mean;
+
+    const outBuf = ctx.createBuffer(1, totalSamples, rate);
+    const out = outBuf.getChannelData(0);
+
+    // Frequency-calibrated damping for natural nylon/fingerstyle sustain
+    const damping = midi < 50 ? 0.9972 : (midi < 60 ? 0.9964 : 0.9952);
+    let idx = 0;
+    let prevOut = 0;
+
+    for (let i = 0; i < totalSamples; i++) {
+      const nextIdx = (idx + 1) % N;
+      const next2Idx = (idx + 2) % N;
+      // Fractional delay linear interpolation for accurate intonation
+      const s0 = ring[idx] * (1 - frac) + ring[nextIdx] * frac;
+      const s1 = ring[nextIdx] * (1 - frac) + ring[next2Idx] * frac;
+      // Warm 2-point lowpass string bridge filter
+      const filtered = damping * (0.52 * s0 + 0.48 * s1);
+      ring[idx] = filtered;
+
+      // Gentle 4ms fade-in + natural tail fade-out
+      let sample = filtered * 0.85 + prevOut * 0.15;
+      prevOut = sample;
+      if (i < 160) sample *= (i / 160);
+      if (i > totalSamples - 4000) sample *= ((totalSamples - i) / 4000);
+      out[i] = sample;
+
+      idx = nextIdx;
+    }
+
+    pluckBufferCache.set(key, outBuf);
+    return outBuf;
+  }
 
   // Build a spec-compliant 1-second silent PCM WAV Blob URL (8000Hz, 16-bit mono)
   function createSilentWavUrl() {
     const sampleRate = 8000;
-    const numSamples = sampleRate; // 1.0 sec
+    const numSamples = sampleRate;
     const dataSize = numSamples * 2;
     const buffer = new ArrayBuffer(44 + dataSize);
     const view = new DataView(buffer);
@@ -1366,27 +1473,24 @@
     writeStr(8, "WAVE");
     writeStr(12, "fmt ");
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM
-    view.setUint16(22, 1, true); // Mono
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * 2, true);
     view.setUint16(32, 2, true);
     view.setUint16(34, 16, true);
     writeStr(36, "data");
     view.setUint32(40, dataSize, true);
-    // Remaining bytes are already 0 (silence)
     return URL.createObjectURL(new Blob([buffer], { type: "audio/wav" }));
   }
 
   function keepIOSAudioSessionActive(active) {
-    // 1) Official iOS 17+ WebKit AudioSession API (forces Media Playback, bypasses mute switch)
     try {
       if (navigator.audioSession) {
         navigator.audioSession.type = "playback";
       }
     } catch (_) {}
 
-    // 2) Continuous looping silent <audio playsinline> fallback for iOS Chrome WKWebView
     try {
       if (!silentAudioEl) {
         silentAudioEl = document.createElement("audio");
@@ -1413,14 +1517,53 @@
     keepIOSAudioSessionActive(keepLooping);
     if (!state.audioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      state.audioCtx = new AC();
-      masterCompressor = state.audioCtx.createDynamicsCompressor();
-      masterCompressor.threshold.setValueAtTime(-14, state.audioCtx.currentTime);
-      masterCompressor.ratio.setValueAtTime(3, state.audioCtx.currentTime);
-      masterCompressor.connect(state.audioCtx.destination);
+      const ctx = new AC();
+      state.audioCtx = ctx;
+
+      masterCompressor = ctx.createDynamicsCompressor();
+      masterCompressor.threshold.setValueAtTime(-16, ctx.currentTime);
+      masterCompressor.knee.setValueAtTime(18, ctx.currentTime);
+      masterCompressor.ratio.setValueAtTime(3.2, ctx.currentTime);
+      masterCompressor.connect(ctx.destination);
+
+      // Warm Acoustic Guitar Body EQ + Dry/Wet Room Reverb Bus
+      guitarBus = ctx.createGain();
+      guitarBus.gain.setValueAtTime(1.0, ctx.currentTime);
+
+      const bodyWarmth = ctx.createBiquadFilter();
+      bodyWarmth.type = "lowshelf";
+      bodyWarmth.frequency.setValueAtTime(200, ctx.currentTime);
+      bodyWarmth.gain.setValueAtTime(4.0, ctx.currentTime);
+
+      const midScoop = ctx.createBiquadFilter();
+      midScoop.type = "peaking";
+      midScoop.frequency.setValueAtTime(850, ctx.currentTime);
+      midScoop.Q.setValueAtTime(1.2, ctx.currentTime);
+      midScoop.gain.setValueAtTime(-2.5, ctx.currentTime);
+
+      const silkyTop = ctx.createBiquadFilter();
+      silkyTop.type = "lowpass";
+      silkyTop.frequency.setValueAtTime(3600, ctx.currentTime);
+
+      const dryGain = ctx.createGain();
+      dryGain.gain.setValueAtTime(0.82, ctx.currentTime);
+
+      const convolver = ctx.createConvolver();
+      convolver.buffer = createWarmRoomImpulse(ctx, 1.9, 2.7);
+      const wetGain = ctx.createGain();
+      wetGain.gain.setValueAtTime(0.32, ctx.currentTime);
+
+      guitarBus.connect(bodyWarmth);
+      bodyWarmth.connect(midScoop);
+      midScoop.connect(silkyTop);
+      silkyTop.connect(dryGain);
+      dryGain.connect(masterCompressor);
+
+      silkyTop.connect(convolver);
+      convolver.connect(wetGain);
+      wetGain.connect(masterCompressor);
     }
     const ctx = state.audioCtx;
-    // Play a 1-sample silent Web Audio buffer synchronously inside the gesture
     try {
       const buf = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
@@ -1435,7 +1578,6 @@
     return Promise.resolve();
   }
 
-  // Eagerly unlock on first touch/click on mobile
   ["touchstart", "click"].forEach(evt => {
     window.addEventListener(evt, () => {
       if (!state.audioCtx || state.audioCtx.state !== "running") {
@@ -1444,51 +1586,25 @@
     }, { passive: true, capture: true });
   });
 
-  function midiToFreq(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
-  function playGuitarNote(midi, time, duration = 2.0, velocity = 0.28) {
+  function playGuitarNote(midi, time, duration = 2.6, velocity = 0.55) {
     const ctx = state.audioCtx;
     if (!ctx || state.volume <= 0.001) return;
 
-    const safeTime = Math.max(time, ctx.currentTime + 0.005);
-    const freq = midiToFreq(midi);
-    const masterGain = ctx.createGain();
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(4800, freq * 6.5), safeTime);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(380, freq * 1.4), safeTime + duration * 0.8);
+    const safeTime = Math.max(time, ctx.currentTime + 0.006);
+    const strBuf = getAcousticStringBuffer(ctx, midi);
+    const src = ctx.createBufferSource();
+    src.buffer = strBuf;
 
-    const osc1 = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    osc1.type = "triangle";
-    osc2.type = "sawtooth";
-    osc1.frequency.setValueAtTime(freq, safeTime);
-    osc2.frequency.setValueAtTime(freq * 2, safeTime);
+    const gain = ctx.createGain();
+    const peak = Math.min(1.2, velocity * state.volume * 1.55);
+    gain.gain.setValueAtTime(peak, safeTime);
+    gain.gain.setValueAtTime(peak, safeTime + Math.max(0.2, duration - 0.55));
+    gain.gain.exponentialRampToValueAtTime(0.0001, safeTime + duration);
 
-    const g1 = ctx.createGain();
-    const g2 = ctx.createGain();
-    g1.gain.setValueAtTime(0.78, safeTime);
-    g2.gain.setValueAtTime(0.20, safeTime);
-
-    const peak = Math.min(0.95, velocity * state.volume * 1.45);
-    masterGain.gain.setValueAtTime(0.0001, safeTime);
-    masterGain.gain.linearRampToValueAtTime(peak, safeTime + 0.008);
-    masterGain.gain.exponentialRampToValueAtTime(peak * 0.38, safeTime + 0.25);
-    masterGain.gain.exponentialRampToValueAtTime(0.0001, safeTime + duration);
-
-    osc1.connect(g1);
-    osc2.connect(g2);
-    g1.connect(filter);
-    g2.connect(filter);
-    filter.connect(masterGain);
-    masterGain.connect(masterCompressor || ctx.destination);
-
-    osc1.start(safeTime);
-    osc2.start(safeTime);
-    osc1.stop(safeTime + duration + 0.05);
-    osc2.stop(safeTime + duration + 0.05);
+    src.connect(gain);
+    gain.connect(guitarBus || masterCompressor || ctx.destination);
+    src.start(safeTime);
+    src.stop(safeTime + Math.min(strBuf.duration, duration + 0.08));
   }
 
   function playMetronomeClick(time, accent = false, isPickup = false) {
@@ -1563,15 +1679,21 @@
       }
 
       if (slotData && slotData.notes.length > 0) {
-        const isStrum = state.style === "strum" || slotData.rh === "roll";
+        const isRoll = slotData.rh === "roll";
+        const isStrum = state.style === "strum";
         const isUp = slotData.rh === "↑";
         const ordered = isUp ? [...slotData.notes].reverse() : slotData.notes;
         ordered.forEach((n, idx) => {
           const midi = OPEN_MIDI[n.str] + n.fret + preset.pitchShift;
-          const offset = isStrum ? idx * 0.022 : idx * 0.008;
-          const vel = isStrum ? 0.16 : (n.str === 0 || n.str === 1 ? 0.30 : 0.24);
-          const dur = (mIdx === ALL_MEASURES.length - 1) ? 3.4 : (state.style === "slow" ? 2.4 : (slot === 0 ? 1.8 : 1.3));
-          playGuitarNote(midi, state.nextNoteTime + offset, dur, vel);
+          // Expressive fingerstyle rolling + tiny human timing feel
+          const humanJitter = (Math.random() - 0.5) * 0.008;
+          const offset = isRoll
+            ? idx * 0.028 + humanJitter
+            : (isStrum ? idx * 0.020 : idx * 0.014 + humanJitter);
+          const baseVel = isStrum ? 0.36 : (n.str <= 1 ? 0.62 : 0.52);
+          const vel = baseVel * (n.velScale || 1.0);
+          const dur = (mIdx === ALL_MEASURES.length - 1) ? 3.2 : (isRoll ? 2.8 : (state.style === "slow" ? 2.3 : 1.6));
+          playGuitarNote(midi, state.nextNoteTime + Math.max(0, offset), dur, vel);
         });
       }
 
@@ -1780,7 +1902,7 @@
   // =========================================================
   function renderHeaderBadges() {
     const preset = KEY_PRESETS[state.keyId];
-    const styleLabel = state.style === "slow" ? "4비트 아르페지오" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
+    const styleLabel = state.style === "slow" ? "커버 핑거스타일" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
     document.getElementById("metaBadges").innerHTML = `
       <span class="badge accent">${preset.badge}</span>
       <span class="badge">4/4 · BPM ${state.bpm}</span>
