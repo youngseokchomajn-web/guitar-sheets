@@ -880,7 +880,7 @@
   <!-- Collapsible Settings Drawer -->
   <div class="settings-drawer hidden" id="settingsDrawer">
     <div class="segmented green" id="styleModeGroup">
-      <button class="active" data-style="slow">커버 핑거스타일</button>
+      <button class="active" data-style="slow">쉬운 커버 (p-i-m-i)</button>
       <button data-style="arpeggio">8비트 아르페지오</button>
       <button data-style="strum">스트로크</button>
     </div>
@@ -941,7 +941,7 @@
   <div class="song-strip">
     <div class="song-title-group">
       <h1 class="song-title">이소라 — 널 (You)</h1>
-      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 커버 실청취 33마디 채보 (v2.3)</span>
+      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 쉬운 커버 주법 33마디 (v2.4)</span>
     </div>
     <div class="meta-badges" id="metaBadges"></div>
   </div>
@@ -953,8 +953,8 @@
       <p>카운트인 4박째 <b>"나~"</b>를 무반주로 먼저 부르고, 1마디 1박 <b>"널~"</b>에서 근음을 튕기세요.</p>
     </div>
     <div class="tip-item">
-      <h4>2. 한 마디 4박 여유 호흡</h4>
-      <p>1마디 <b>G(4박)</b>, 2마디 <b>Bm7(4박)</b>을 천천히 끌고, 3마디 <b>C → Cm6 → Bm7</b>의 반음 하행을 살려주세요.</p>
+      <h4>2. 초간단 오른손 주법 (전곡 1패턴!)</h4>
+      <p><b>엄지(p)·검지(i)·중지(m)</b> 3손가락만 씁니다! 4박 코드는 <b>p→i→m→i</b>, 2박 코드는 <b>p→i</b>씩 정박으로 한 줄씩만 천천히 튕기세요. <b>1번줄은 안 칩니다!</b></p>
     </div>
     <div class="tip-item">
       <h4>3. 연주 중 단축키</h4>
@@ -1286,55 +1286,43 @@
           }
         }
       } else if (state.style === "slow") {
-        // Cover-video (dUVxRlrhdhM) intimate ballad fingerstyle:
-        // Warm rolled chord on chord changes + delicate breathing inner notes
+        // Ultra-easy authentic cover pattern (dUVxRlrhdhM):
+        // Strictly 1 single string per quarter-note beat (slots 0, 2, 4, 6) — p, i, m only!
+        // No off-beats, no simultaneous pinches, no 1st string needed!
         const hasMidChange = measure.chords.some(c => c.slot === 4);
-        if (changed) {
+        const guideStr = (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0)
+          ? chord.voiceLeadStr
+          : (sG !== bass ? sG : sD);
+
+        if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
           rh = "roll";
-          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass, velScale: 1.0 });
-          if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
-            for (let str = bass + 1; str <= 5; str++) {
-              if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false, velScale: 0.85 });
-            }
-          } else {
-            // Pick warm 3-4 note fingerstyle cluster (bass + guide/D/G + B)
-            const midStr = (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0)
-              ? chord.voiceLeadStr
-              : (sG !== bass ? sG : sD);
-            if (midStr !== bass && frets[midStr] >= 0) {
-              notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: 0.88 });
-            }
-            if (sB !== bass && sB !== midStr && frets[sB] >= 0) {
-              notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.82 });
-            }
-            if (!hasMidChange && sE !== bass && sE !== sB && sE !== midStr && frets[sE] >= 0) {
-              notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE, velScale: 0.72 });
-            }
+          for (let str = bass; str <= 4; str++) {
+            if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false, velScale: 0.9 });
           }
+        } else if (changed) {
+          // Beat 1 or Beat 3 (new chord): single warm bass pluck (p)
+          rh = "p";
+          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass, velScale: 1.0 });
         } else if (!hasMidChange) {
-          // 4-beat single chord bar: breathing ballad pattern (1:roll, 2&:i, 3:m+a, 4:i)
-          if (s === 3) {
+          // 4-beat single chord bar: p (1) -> i (2) -> m (3) -> i (4)
+          if (s === 2) {
             rh = "i";
-            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.56 });
+            notes.push({ str: guideStr, fret: frets[guideStr], voiceLead: chord.voiceLeadStr === guideStr, velScale: 0.78 });
           } else if (s === 4) {
-            rh = "m+a";
-            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.72 });
-            if (sE !== sB && frets[sE] >= 0) {
-              notes.push({ str: sE, fret: frets[sE], voiceLead: chord.voiceLeadStr === sE, velScale: 0.66 });
-            }
+            rh = "m";
+            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.85 });
           } else if (s === 6) {
             rh = "i";
-            const connectStr = (sD !== bass && frets[sD] >= 0 && sD !== sG) ? sD : sG;
-            notes.push({ str: connectStr, fret: frets[connectStr], voiceLead: chord.voiceLeadStr === connectStr, velScale: 0.54 });
+            notes.push({ str: guideStr, fret: frets[guideStr], voiceLead: chord.voiceLeadStr === guideStr, velScale: 0.72 });
           }
         } else {
-          // 2+2 beat bar: 1:roll, 2:m(soft), 3:roll(new chord), 4:i(soft)
-          if (s === 2) {
-            rh = "m";
-            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.58 });
-          } else if (s === 6) {
+          // 2+2 beat bar: p (1) -> i (2) | p (3) -> i (4)
+          if (s === 2 || s === 6) {
             rh = "i";
-            notes.push({ str: sG, fret: frets[sG], voiceLead: chord.voiceLeadStr === sG, velScale: 0.55 });
+            // On C -> Cm6 (3M), pluck 4th string D (2 -> 1) so the chromatic drop rings clearly!
+            const useD = (cEvent.deg === "IV" && measure.chords.some(c => c.deg === "iv6") && frets[2] >= 0 && bass !== 2);
+            const pickStr = useD ? 2 : guideStr;
+            notes.push({ str: pickStr, fret: frets[pickStr], voiceLead: chord.voiceLeadStr === pickStr || useD, velScale: 0.82 });
           }
         }
       } else {
@@ -1902,7 +1890,7 @@
   // =========================================================
   function renderHeaderBadges() {
     const preset = KEY_PRESETS[state.keyId];
-    const styleLabel = state.style === "slow" ? "커버 핑거스타일" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
+    const styleLabel = state.style === "slow" ? "쉬운 커버 (p-i-m-i)" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
     document.getElementById("metaBadges").innerHTML = `
       <span class="badge accent">${preset.badge}</span>
       <span class="badge">4/4 · BPM ${state.bpm}</span>
