@@ -721,6 +721,7 @@
   }
 
   .rh-cell.quarter { color: var(--text); }
+  .rh-cell.syncop { color: var(--accent-2); font-weight: 800; }
   .rh-cell.beat-now { color: var(--accent); font-weight: 900; }
 
   .measure-tip {
@@ -852,7 +853,7 @@
 
     <div class="bpm-stepper" title="단축키: [ / ]">
       <button id="bpmDownBtn" aria-label="BPM 낮추기">−</button>
-      <span class="bpm-readout">BPM <span id="bpmVal">66</span></span>
+      <span class="bpm-readout">BPM <span id="bpmVal">63</span></span>
       <button id="bpmUpBtn" aria-label="BPM 높이기">+</button>
     </div>
 
@@ -880,14 +881,14 @@
   <!-- Collapsible Settings Drawer -->
   <div class="settings-drawer hidden" id="settingsDrawer">
     <div class="segmented green" id="styleModeGroup">
-      <button class="active" data-style="slow">쉬운 커버 (p-i-m-i)</button>
+      <button class="active" data-style="slow">커버 원곡 (3+3+2 당김음)</button>
       <button data-style="arpeggio">8비트 아르페지오</button>
       <button data-style="strum">스트로크</button>
     </div>
 
     <label class="slider-group">
       BPM
-      <input type="range" id="bpmSlider" min="40" max="92" value="66" />
+      <input type="range" id="bpmSlider" min="40" max="92" value="63" />
     </label>
 
     <label class="slider-group">
@@ -941,7 +942,7 @@
   <div class="song-strip">
     <div class="song-title-group">
       <h1 class="song-title">이소라 — 널 (You)</h1>
-      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 쉬운 커버 주법 33마디 (v2.4)</span>
+      <span class="song-sub">드라마 '100일의 거짓말' OST Part 2 · 파형 실측 3+3+2 당김음 주법 (v2.5)</span>
     </div>
     <div class="meta-badges" id="metaBadges"></div>
   </div>
@@ -953,8 +954,8 @@
       <p>카운트인 4박째 <b>"나~"</b>를 무반주로 먼저 부르고, 1마디 1박 <b>"널~"</b>에서 근음을 튕기세요.</p>
     </div>
     <div class="tip-item">
-      <h4>2. 초간단 오른손 주법 (전곡 1패턴!)</h4>
-      <p><b>엄지(p)·검지(i)·중지(m)</b> 3손가락만 씁니다! 4박 코드는 <b>p→i→m→i</b>, 2박 코드는 <b>p→i</b>씩 정박으로 한 줄씩만 천천히 튕기세요. <b>1번줄은 안 칩니다!</b></p>
+      <h4>2. 정박 4박이 아닌 '3+3+2 당김음' 호흡!</h4>
+      <p><b>1박</b>에 세 손가락 동시 <b>뜯기(둥~)</b> 후 2박은 쉬고, <b>2박 반(2&)</b>에 가볍게 <b>톡</b>, <b>4박</b>에 여리게 <b>톡</b> 치는 발라드 호흡입니다. (1번줄 안 침!)</p>
     </div>
     <div class="tip-item">
       <h4>3. 연주 중 단축키</h4>
@@ -1117,14 +1118,14 @@
       time: "0:00 ~ 0:32",
       pickup: "카운트인 4박째 무반주 보컬 '나~' → 1마디 1박 '널~'과 동시에 코드 시작",
       measures: [
-        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~" }, tip: "4박 온전히 여유 있게 끌기" },
-        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "가끔씩~" } },
+        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~", 6: "가끔" }, tip: "1박 뜯기(둥~) → 2박반(2&) 톡! → 4박에 '가끔' 부르고 다음 마디 '씩~'" },
+        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "씩~" }, tip: "'씩~'과 동시에 Bm7 1박 뜯기 → 2& 톡 → 4박 톡" },
         { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "지켜보다", 4: "돌아" }, tip: "반음 하행: {VL}" },
         { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "가~" } },
-        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "내 앞에", 4: "서 있는" } },
-        { chords: [{ slot: 0, deg: "vi7" }], lyrics: { 0: "너를~" } },
-        { chords: [{ slot: 0, deg: "ii7" }], lyrics: { 0: "담아두기에" } },
-        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 4, deg: "V7" }], lyrics: { 0: "벅차서~", 6: "나" }, tip: "4박째 2절 픽업 '나'" }
+        { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "내 앞에", 4: "서 있는", 7: "너" } },
+        { chords: [{ slot: 0, deg: "vi7" }], lyrics: { 0: "를~" } },
+        { chords: [{ slot: 0, deg: "ii7" }], lyrics: { 2: "담아두기에", 6: "벅~" } },
+        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 3, deg: "V7", passing: true }], lyrics: { 0: "차~", 3: "서~", 6: "나" }, tip: "2박반(2&) 당김음에 D7 해결 후 4박 '나' 픽업" }
       ]
     },
     {
@@ -1133,8 +1134,8 @@
       title: "2절",
       time: "0:32 ~ 1:04",
       measures: [
-        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~" } },
-        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "가끔씩~" } },
+        { chords: [{ slot: 0, deg: "I" }], lyrics: { 0: "널~", 6: "가끔" } },
+        { chords: [{ slot: 0, deg: "iii7" }], lyrics: { 0: "씩~" } },
         { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "맘 한가득", 4: "생각" }, tip: "반음 하행: {VL}" },
         { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "해~" } },
         { chords: [{ slot: 0, deg: "ii7" }, { slot: 4, deg: "iii7" }], lyrics: { 0: "어느새", 4: "네가 날" } },
@@ -1156,7 +1157,7 @@
         { chords: [{ slot: 0, deg: "IV" }, { slot: 4, deg: "iv6" }], lyrics: { 0: "날 보는", 4: "별것" }, tip: "반음 하행: {VL}" },
         { chords: [{ slot: 0, deg: "iii7" }, { slot: 4, deg: "V7_ii" }], lyrics: { 0: "아닌 눈빛이~" } },
         { chords: [{ slot: 0, deg: "ii7" }], lyrics: { 0: "힘이 되는", 4: "건" } },
-        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 4, deg: "V7" }], lyrics: { 0: "알까~" }, tip: "후렴 직전 크레셴도" }
+        { chords: [{ slot: 0, deg: "V7sus4" }, { slot: 3, deg: "V7", passing: true }], lyrics: { 0: "알", 3: "까~" }, tip: "2박반(2&) 당김음으로 부드럽게 해결" }
       ]
     },
     {
@@ -1199,7 +1200,7 @@
     view: "tab",          // tab | chord | diagrams
     style: "slow",        // slow | arpeggio | strum
     keyId: "G_OPEN",
-    bpm: 66,
+    bpm: 63,
     volume: 0.80,
     metronome: false,
     countIn: true,
@@ -1286,13 +1287,26 @@
           }
         }
       } else if (state.style === "slow") {
-        // Ultra-easy authentic cover pattern (dUVxRlrhdhM):
-        // Strictly 1 single string per quarter-note beat (slots 0, 2, 4, 6) — p, i, m only!
-        // No off-beats, no simultaneous pinches, no 1st string needed!
-        const hasMidChange = measure.chords.some(c => c.slot === 4);
-        const guideStr = (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0)
+        // Waveform-verified cover rhythm (dUVxRlrhdhM):
+        // NOT square 1-2-3-4! Uses the breathing 3+3+2 dotted-quarter ballad pulse:
+        // - Single-chord bar: Slot 0 (1박 동시 뜯기 p+i+m) -> Slot 3 (2& 당김음 톡) -> Slot 6 (4박 여린 톡)
+        // - Syncopated chord bar (slot 0 + slot 3): Slot 0 (뜯기) -> Slot 3 (2& 새 코드 뜯기) -> Slot 6 (톡)
+        // - Half-bar chord change (slot 0 + slot 4): Slot 0 (뜯기) -> Slot 2 (2박 톡) -> Slot 4 (3박 뜯기) -> Slot 6 (4박 톡) -> Slot 7 (4& 여린 베이스/연결)
+        const hasBeat3Change = measure.chords.some(c => c.slot === 4);
+        const hasSyncopChange = measure.chords.some(c => c.slot === 3);
+        const midStr = (chord.voiceLeadStr !== undefined && chord.voiceLeadStr !== bass && frets[chord.voiceLeadStr] >= 0)
           ? chord.voiceLeadStr
           : (sG !== bass ? sG : sD);
+
+        const addPinch = (vel = 1.0) => {
+          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass, velScale: vel });
+          if (midStr !== bass && frets[midStr] >= 0) {
+            notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: vel * 0.88 });
+          }
+          if (sB !== bass && sB !== midStr && frets[sB] >= 0) {
+            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: vel * 0.84 });
+          }
+        };
 
         if (s === 0 && measure.globalIdx === ALL_MEASURES.length - 1) {
           rh = "roll";
@@ -1300,29 +1314,33 @@
             if (frets[str] >= 0) notes.push({ str, fret: frets[str], voiceLead: false, velScale: 0.9 });
           }
         } else if (changed) {
-          // Beat 1 or Beat 3 (new chord): single warm bass pluck (p)
-          rh = "p";
-          notes.push({ str: bass, fret: frets[bass], voiceLead: chord.voiceLeadStr === bass, velScale: 1.0 });
-        } else if (!hasMidChange) {
-          // 4-beat single chord bar: p (1) -> i (2) -> m (3) -> i (4)
-          if (s === 2) {
-            rh = "i";
-            notes.push({ str: guideStr, fret: frets[guideStr], voiceLead: chord.voiceLeadStr === guideStr, velScale: 0.78 });
-          } else if (s === 4) {
-            rh = "m";
-            notes.push({ str: sB, fret: frets[sB], voiceLead: chord.voiceLeadStr === sB, velScale: 0.85 });
+          // Simultaneous 3-finger pinch (엄지+검지+중지 동시 탄현 "둥~")
+          rh = s === 3 ? "2&뜯기" : "뜯기";
+          addPinch(s === 0 ? 1.0 : 0.90);
+        } else if (!hasBeat3Change && !hasSyncopChange) {
+          // 3 + 3 + 2 breathing ballad groove! (0s -> +1.43s [slot 3] -> +2.85s [slot 6])
+          if (s === 3) {
+            rh = "2&톡";
+            notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: 0.62 });
+            if (sB !== midStr && frets[sB] >= 0) {
+              notes.push({ str: sB, fret: frets[sB], voiceLead: false, velScale: 0.56 });
+            }
           } else if (s === 6) {
-            rh = "i";
-            notes.push({ str: guideStr, fret: frets[guideStr], voiceLead: chord.voiceLeadStr === guideStr, velScale: 0.72 });
+            rh = "톡";
+            notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: 0.46 });
+          }
+        } else if (hasSyncopChange) {
+          if (s === 6) {
+            rh = "톡";
+            notes.push({ str: midStr, fret: frets[midStr], voiceLead: chord.voiceLeadStr === midStr, velScale: 0.48 });
           }
         } else {
-          // 2+2 beat bar: p (1) -> i (2) | p (3) -> i (4)
+          // 2-chord bar (Beat 1 & Beat 3): 1박 뜯기 -> 2박 톡 -> 3박 뜯기 -> 4박 톡 (+ 4& 여린 연결)
           if (s === 2 || s === 6) {
-            rh = "i";
-            // On C -> Cm6 (3M), pluck 4th string D (2 -> 1) so the chromatic drop rings clearly!
+            rh = "톡";
             const useD = (cEvent.deg === "IV" && measure.chords.some(c => c.deg === "iv6") && frets[2] >= 0 && bass !== 2);
-            const pickStr = useD ? 2 : guideStr;
-            notes.push({ str: pickStr, fret: frets[pickStr], voiceLead: chord.voiceLeadStr === pickStr || useD, velScale: 0.82 });
+            const pickStr = useD ? 2 : midStr;
+            notes.push({ str: pickStr, fret: frets[pickStr], voiceLead: chord.voiceLeadStr === pickStr || useD, velScale: 0.56 });
           }
         }
       } else {
@@ -1668,19 +1686,20 @@
 
       if (slotData && slotData.notes.length > 0) {
         const isRoll = slotData.rh === "roll";
+        const isPinch = slotData.rh.includes("뜯기");
         const isStrum = state.style === "strum";
         const isUp = slotData.rh === "↑";
         const ordered = isUp ? [...slotData.notes].reverse() : slotData.notes;
         ordered.forEach((n, idx) => {
           const midi = OPEN_MIDI[n.str] + n.fret + preset.pitchShift;
-          // Expressive fingerstyle rolling + tiny human timing feel
-          const humanJitter = (Math.random() - 0.5) * 0.008;
+          const humanJitter = (Math.random() - 0.5) * 0.006;
+          // Pinch plucks all 3 fingers together simultaneously (~6ms organic spread), roll sweeps 28ms
           const offset = isRoll
-            ? idx * 0.028 + humanJitter
-            : (isStrum ? idx * 0.020 : idx * 0.014 + humanJitter);
-          const baseVel = isStrum ? 0.36 : (n.str <= 1 ? 0.62 : 0.52);
+            ? idx * 0.028
+            : (isPinch ? idx * 0.006 + humanJitter : (isStrum ? idx * 0.020 : idx * 0.010 + humanJitter));
+          const baseVel = isStrum ? 0.36 : (n.str <= 1 ? 0.62 : 0.50);
           const vel = baseVel * (n.velScale || 1.0);
-          const dur = (mIdx === ALL_MEASURES.length - 1) ? 3.2 : (isRoll ? 2.8 : (state.style === "slow" ? 2.3 : 1.6));
+          const dur = (mIdx === ALL_MEASURES.length - 1) ? 3.2 : (isPinch ? 2.9 : (state.style === "slow" ? 2.4 : 1.6));
           playGuitarNote(midi, state.nextNoteTime + Math.max(0, offset), dur, vel);
         });
       }
@@ -1890,7 +1909,7 @@
   // =========================================================
   function renderHeaderBadges() {
     const preset = KEY_PRESETS[state.keyId];
-    const styleLabel = state.style === "slow" ? "쉬운 커버 (p-i-m-i)" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
+    const styleLabel = state.style === "slow" ? "커버 원곡 (3+3+2 당김음)" : (state.style === "arpeggio" ? "8비트 아르페지오" : "발라드 스트로크");
     document.getElementById("metaBadges").innerHTML = `
       <span class="badge accent">${preset.badge}</span>
       <span class="badge">4/4 · BPM ${state.bpm}</span>
@@ -2035,8 +2054,9 @@
           let rhHtml = `<span class="beat-num-tag">박자</span>`;
           for (let s = 0; s < 8; s++) {
             const isQ = (s % 2 === 0);
+            const isSync = (!isQ && tabSlots[s].rh !== "·");
             const label = tabSlots[s].rh !== "·" ? tabSlots[s].rh : (isQ ? String(s / 2 + 1) : "·");
-            rhHtml += `<span class="rh-cell ${isQ ? "quarter" : ""}" data-slot="${s}">${label}</span>`;
+            rhHtml += `<span class="rh-cell ${isSync ? "syncop" : (isQ ? "quarter" : "")}" data-slot="${s}">${label}</span>`;
           }
 
           card.innerHTML = `
